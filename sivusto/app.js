@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>Number(v).toLocaleString('fi-FI',{style:'currency',currency:'EUR'});
 const local=t=>typeof t==='string'?t:t?.fi||t?.en||'';
-const plain=t=>{const doc=new DOMParser().parseFromString(local(t).replace(/<br\s*\/?\s*>|<\/p>/gi,' '),'text/html');return (doc.body.textContent||'').trim();};
+const plain=t=>{const doc=new DOMParser().parseFromString(local(t).replace(/<br\s*\/?\s*>|<\/p>/gi,' '),'text/html');doc.body.querySelectorAll('a').forEach(a=>a.remove());return (doc.body.textContent||'').replace(/\s+\./g,'.').trim();};
 const slugTicket='nummirock-2027',slugMerch='nummirock-shop';
 const imageFallback={'48384':'assets/48384.png','48612':'assets/48612.png','48610':'assets/48610.png','48611':'assets/hoodie-reference.png','48613':'assets/hoodie-reference.png'};
 let records={},states={},diagnostics=false,products=[],shopPromise=null,shopReady=false,lastShop='tickets',pendingRoute='merch';
