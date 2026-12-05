@@ -1,0 +1,614 @@
+{
+  "snapshotDate": "2026-11-28",
+  "products": [
+    {
+      "id": "48833",
+      "kind": "ticket",
+      "name": "#OISPANUMMI3 4pv",
+      "description": " Neljä päivää Lippu sisältää auto- ja telttapaikan. ",
+      "price": 239.0,
+      "image": null,
+      "raw": {
+        "timespan_info": null,
+        "product_category_id": 48833,
+        "name": "#OISPANUMMI3 4pv",
+        "display_name": {
+          "en": "#OISPANUMMI3 4d",
+          "fi": "#OISPANUMMI3 4pv"
+        },
+        "translated_description": {
+          "en": "<p>Four days<br>Includes a parking spot and tent site at Nummirock's legendary campground.</p>",
+          "fi": "<p>Neljä päivää<br>Lippu sisältää auto- ja telttapaikan.</p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-31T22:00:00Z",
+        "available_to": "2026-12-31T21:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76649,
+            "name": "#OISPANUMMI3 4pv",
+            "display_name": {
+              "en": "#OISPANUMMI3 4 days",
+              "fi": "#OISPANUMMI3 4pv"
+            },
+            "price": 239.0,
+            "tax": 28.55,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 10,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "ticket",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      }
+    },
+    {
+      "id": "48834",
+      "kind": "ticket",
+      "name": "#OISPANUMMI3 Premium 4pv",
+      "description": " Neljä päivää Lippu sisältää auto- ja telttapaikan. ",
+      "price": 299.0,
+      "image": null,
+      "raw": {
+        "timespan_info": null,
+        "product_category_id": 48834,
+        "name": "#OISPANUMMI3 Premium 4pv",
+        "display_name": {
+          "en": "#OISPANUMMI3 Premium 4 days",
+          "fi": "#OISPANUMMI3 Premium 4pv"
+        },
+        "translated_description": {
+          "en": "<p>Four days<br>Includes a parking spot and tent site at Nummirock's legendary campground.</p>",
+          "fi": "<p>Neljä päivää<br>Lippu sisältää auto- ja telttapaikan.</p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-31T22:00:00Z",
+        "available_to": "2026-12-31T21:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76650,
+            "name": "#OISPANUMMI3 Premium 4pv",
+            "display_name": {
+              "en": "#OISPANUMMI3 Premium 4 days",
+              "fi": "#OISPANUMMI3 Premium 4pv"
+            },
+            "price": 299.0,
+            "tax": 35.69,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 10,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "ticket",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      }
+    },
+    {
+      "id": "48611",
+      "kind": "merch",
+      "name": "Nummirock 2027 – Huppari",
+      "description": "Musta vetoketjullinen korkeakauluksinen huppari. Unisex ja Ladyfit.",
+      "price": 66.5,
+      "image": "assets/hoodie-reference.png",
+      "raw": {
+        "timespan_info": null,
+        "product_category_id": 48611,
+        "name": "Nummirock 2027 -Huppari",
+        "display_name": {
+          "fi": "Nummirock 2027 -Huppari"
+        },
+        "translated_description": {
+          "fi": "<p>Musta vetoketjullinen korkeakauluksinen </p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-26T07:00:00Z",
+        "available_to": "2026-12-30T22:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76238,
+            "name": "Nummirock 2027 -huppari unisex S-5XL",
+            "display_name": {
+              "fi": "Nummirock 2027 -huppari unisex S-5XL"
+            },
+            "price": 66.5,
+            "tax": 13.51,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 10,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "merchandise",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      },
+      "sizes": [
+        {
+          "label": "Unisex",
+          "values": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "3XL",
+            "4XL",
+            "5XL"
+          ],
+          "sold": [
+            "L"
+          ]
+        },
+        {
+          "label": "Ladyfit",
+          "values": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ],
+          "sold": [
+            "M"
+          ]
+        }
+      ],
+      "rawRelated": {
+        "timespan_info": null,
+        "product_category_id": 48613,
+        "name": "Nummirock 2027 -huppari Ladyfit",
+        "display_name": {
+          "fi": "Nummirock 2027 -huppari Ladyfit"
+        },
+        "translated_description": {
+          "fi": "<p>Musta vetoketjullinen korkeakauluksinen </p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-26T07:00:00Z",
+        "available_to": "2026-12-30T22:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76243,
+            "name": "Nummirock 2027 -huppari Ladyfit XS-XL",
+            "display_name": {
+              "fi": "Nummirock 2027 -huppari Ladyfit XS-XL"
+            },
+            "price": 66.5,
+            "tax": 13.51,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 10,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "merchandise",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      }
+    },
+    {
+      "id": "48384",
+      "kind": "merch",
+      "name": "Nummirock 1987–2027 – Suomen raskain kyläjuhla",
+      "description": "Nummirock 1987–2027 – Suomen raskain kyläjuhla. Tietokirja festivaalin 40 vuodesta. Mukana special edition -kangasmerkki. Kirja ja kangasmerkki toimitetaan keväällä 2027.",
+      "price": 40.0,
+      "image": "assets/48384.png",
+      "raw": {
+        "timespan_info": null,
+        "product_category_id": 48384,
+        "name": "Nummirock 1987–2027 – Suomen raskain kyläjuhla",
+        "display_name": {
+          "fi": "Nummirock 1987–2027 – Suomen raskain kyläjuhla"
+        },
+        "translated_description": {
+          "fi": "<p>Keväällä 2027 ilmestyy tietokirja <strong><em>Nummirock 1987–2027 – Suomen raskain kyläjuhla</em></strong>. Se kertoo, miten keskelle eteläpohjalaista mäntymetsää, järven rannalle, loputtomilta tuntuvien kilometrien päähän kohosi jäljittelemätön juhannusjuhla, joka on muodostunut perinteeksi tuhansille raskaan musiikin ja yöttömän yön nimeen vannoville.</p><p>Toimitus sisältää myös special edition -kangasmerkin, jota ei muualta saa.</p><p><strong>Kirja ja kangasmerkki toimitetaan keväällä 2027.</strong></p><p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.nummirock.fi/1987-2027\">Lisätietoja kirjasta löytyy tästä</a>.</p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-19T06:00:00Z",
+        "available_to": "2027-03-31T20:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 75870,
+            "name": "Nummirock 1987–2027 – Suomen raskain kyläjuhla",
+            "display_name": {
+              "fi": "Nummirock 1987–2027 – Suomen raskain kyläjuhla"
+            },
+            "price": 40.0,
+            "tax": 4.84,
+            "service_fee": 1.0,
+            "image": "https://storage.googleapis.com/liveto-api/uploads/product_images/c7cf1673d1828ab124fcfe0d58d476e61133a1f88a22b658316d1a73ac59c32b.png",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 10,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": false,
+        "receiver_info": [
+          {
+            "key": "First name",
+            "text": {
+              "en": "First name",
+              "fi": "Etunimi",
+              "se": "Förnamn"
+            },
+            "type": "text",
+            "required": true,
+            "placeholder": {
+              "en": "First name",
+              "fi": "Etunimi",
+              "se": "Förnamn"
+            }
+          },
+          {
+            "key": "Last name",
+            "text": {
+              "en": "Last name",
+              "fi": "Sukunimi",
+              "se": "Efternamn"
+            },
+            "type": "text",
+            "required": true,
+            "placeholder": {
+              "en": "Last name",
+              "fi": "Sukunimi",
+              "se": "Efternamn"
+            }
+          },
+          {
+            "key": "Phone_number",
+            "text": {
+              "en": "Phone number",
+              "fi": "Puhelinnumero",
+              "se": "Telefonnummer"
+            },
+            "type": "phone",
+            "required": true
+          },
+          {
+            "key": "Address",
+            "text": {
+              "en": "Address",
+              "fi": "Osoite",
+              "se": "Adress"
+            },
+            "type": "text",
+            "required": true,
+            "placeholder": {
+              "en": "Address",
+              "fi": "Osoite",
+              "se": "Adress"
+            }
+          },
+          {
+            "key": "City",
+            "text": {
+              "en": "City",
+              "fi": "Kaupunki",
+              "se": "Stad"
+            },
+            "type": "text",
+            "required": true,
+            "placeholder": {
+              "en": "City",
+              "fi": "Kaupunki",
+              "se": "Stad"
+            }
+          },
+          {
+            "key": "Postal code",
+            "text": {
+              "en": "Postal code",
+              "fi": "Postinumero",
+              "se": "Postnummer"
+            },
+            "type": "text",
+            "required": true,
+            "placeholder": {
+              "en": "Postal code",
+              "fi": "Postinumero",
+              "se": "Postnummer"
+            }
+          },
+          {
+            "key": "Country",
+            "text": {
+              "en": "Country",
+              "fi": "Maa",
+              "se": "Land"
+            },
+            "type": "country",
+            "required": true,
+            "placeholder": "FI"
+          },
+          {
+            "key": "Additional info",
+            "text": {
+              "en": "Additional info",
+              "fi": "Lisätiedot",
+              "se": "Ytterligare information"
+            },
+            "type": "text",
+            "required": false,
+            "placeholder": {
+              "en": "Additional info",
+              "fi": "Lisätiedot",
+              "se": "Ytterligare information"
+            }
+          },
+          {
+            "key": "Markkinointilupa",
+            "text": {
+              "en": "I can receive Nummirock newsletters by email.",
+              "fi": "Minulle saa toimittaa Nummirockin uutiskirjeitä sähköpostiin",
+              "se": "Jag kan ta emot Nummirocks nyhetsbrev via e-post."
+            },
+            "type": "checkbox",
+            "required": false
+          }
+        ],
+        "is_visible": true,
+        "product_type": "merchandise",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      }
+    },
+    {
+      "id": "48612",
+      "kind": "merch",
+      "name": "Nummirock vastameluluurit by Valco",
+      "description": " Bluetooth-vastamelukuulokkeet, Valco VMK25.2 Nummirock Edition ",
+      "price": 220.5,
+      "image": "assets/48612.png",
+      "raw": {
+        "timespan_info": null,
+        "product_category_id": 48612,
+        "name": "Nummirock vastameluluurit by Valco",
+        "display_name": {
+          "fi": "Nummirock vastameluluurit by Valco"
+        },
+        "translated_description": {
+          "fi": "<p>Bluetooth-vastamelukuulokkeet, Valco VMK25.2 Nummirock Edition</p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "Lisätietoja löytyy <a href=\"https://www.nummirock.fi/valco\" target=\"_blank\">Nummirockin Valco -sivuilta</a>.",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-23T06:00:00Z",
+        "available_to": "2027-04-30T20:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76240,
+            "name": "Nummirock 40v -Kuulokkeet",
+            "display_name": {
+              "fi": "Nummirock 40v -Kuulokkeet"
+            },
+            "price": 220.5,
+            "tax": 44.8,
+            "service_fee": 1.5,
+            "image": "https://storage.googleapis.com/liveto-api/uploads/product_images/6e73a619ac980cc08223ac53dcc8a45f4867dc1587dd522602c7de829997257a.png",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 6,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "merchandise",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      },
+      "details": "https://nummirock.fi/valco"
+    },
+    {
+      "id": "48610",
+      "kind": "merch",
+      "name": "Valco Nordel Micro Nummirock Editoin",
+      "description": " Bluetooth-kaiutin Nummirock Nordell Micro ",
+      "price": 60.5,
+      "image": "assets/48610.png",
+      "raw": {
+        "timespan_info": null,
+        "product_category_id": 48610,
+        "name": "Valco Nordel Micro Nummirock Editoin",
+        "display_name": {
+          "fi": "Valco Nordel Micro Nummirock Editoin"
+        },
+        "translated_description": {
+          "fi": "<p>Bluetooth-kaiutin Nummirock Nordell Micro</p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-23T06:00:00Z",
+        "available_to": "2027-04-30T20:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76237,
+            "name": "Nummirock 40v -Bluetooth-kaiutin",
+            "display_name": {
+              "fi": "Nummirock 40v -Bluetooth-kaiutin"
+            },
+            "price": 60.5,
+            "tax": 12.29,
+            "service_fee": 1.5,
+            "image": "https://storage.googleapis.com/liveto-api/uploads/product_images/af07dd985868c9c51c797ae134c77ad51efa1b58b0ac4485132b816da91ca86e.png",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 6,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "merchandise",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      },
+      "details": "https://nummirock.fi/valco"
+    }
+  ],
+  "shipping": {
+    "timespan_info": null,
+    "product_category_id": 48663,
+    "name": "Postitusmaksu",
+    "display_name": {
+      "fi": "Postitusmaksu"
+    },
+    "translated_description": {
+      "fi": ""
+    },
+    "ticket_description": {
+      "en": "",
+      "fi": "",
+      "se": ""
+    },
+    "description": "",
+    "image": "",
+    "is_available": true,
+    "available_from": "2026-10-23T13:05:00Z",
+    "available_to": "2027-01-27T14:05:00Z",
+    "valid_from": null,
+    "valid_until": null,
+    "sold_out": false,
+    "variants": [
+      {
+        "id": 76350,
+        "name": "Postitusmaksu",
+        "display_name": {
+          "fi": "Postitusmaksu"
+        },
+        "price": 10.0,
+        "tax": 2.03,
+        "service_fee": 0.0,
+        "image": "",
+        "display_priority": 0,
+        "series_cards": []
+      }
+    ],
+    "max_order_quantity": 1,
+    "min_order_quantity": 1,
+    "is_seat": false,
+    "is_signup": false,
+    "send_pdf": true,
+    "receiver_info": null,
+    "is_visible": true,
+    "product_type": "merchandise",
+    "subcategory": null,
+    "display_priority": 0,
+    "use_timespans": false
+  }
+}
