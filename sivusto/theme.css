@@ -1,0 +1,53 @@
+/* Nummirock: vuosittain vaihdettava teema. Lataa tämä ennen styles.css-tiedostoa.
+   Tuotannossa tiedoston voi päivittää FTP:llä. Vaihda HTML:n versionumero välimuistin ohittamiseksi.
+   Komponenttien rakenteet ovat styles.css:ssä. Liveton oma iframe teemoitetaan Liveton asetuksissa.
+   Ensisijaiset värit: accent, on-accent, background, text, surface ja border. */
+:root {
+  --nr-color-scheme: dark;
+  --nr-background-image: url('assets/background.jpg');
+  --nr-accent: #bdd68a;
+  --nr-border: #555;
+  --nr-text-muted: #bbb;
+  --nr-text: #fff;
+  --nr-background: #000;
+  --nr-surface: #222;
+  --nr-text-soft: #ddd;
+  --nr-navigation-background: #000e;
+  --nr-on-accent: #142014;
+  --nr-accent-hover: #d0e4a6;
+  --nr-surface-quiet: #292929;
+  --nr-image-gradient-start: #d6d6d6;
+  --nr-text-secondary: #ccc;
+  --nr-sold-text: #777;
+  --nr-text-disabled: #aaa;
+  --nr-border-subtle: #333;
+  --nr-backdrop: #000c;
+  --nr-close-border: #888;
+  --nr-light-surface: #eee;
+  --nr-legacy-accent: #00dfe3;
+  --nr-legacy-on-accent: #111;
+  --nr-backdrop-strong: #000d;
+  --nr-image-close-background: #000b;
+  --nr-unavailable-border: #666;
+  --nr-text-unavailable: #999;
+  --nr-unavailable-text: #9b9b9b;
+  --nr-shadow: #0009;
+  --nr-notice-border: #ce8c50;
+  --nr-notice-background: #211b14;
+  --nr-notice-text: #d9cdbf;
+  --nr-notice-heading: #f0dfc9;
+  --nr-feature-border: #ffffff25;
+  --nr-feature-background: #080808b3;
+  --nr-table-border: #ffffff20;
+  --nr-dialog-background: #131713;
+  --nr-dialog-border: #637053;
+  --nr-button-disabled: #353a33;
+  --nr-control-border: #879179;
+  --nr-option-background: #171c15;
+  --nr-option-selected: #28351d;
+  --nr-border-muted: #444;
+  --nr-input-background: #151515;
+  --nr-success: #bdd68a;
+  --nr-warning: #efbd79;
+  --nr-error: #ffb1a7;
+}

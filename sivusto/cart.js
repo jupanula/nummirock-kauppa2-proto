@@ -1,0 +1,75 @@
+'use strict';
+/* Liveto owns the cart. This bridge only adds rows and reads confirmed state. */
+window.NummirockCart=(()=>{
+ const ORIGIN='https://cdnpub.liveto.io',API='https://api.liveto.io/api/v1',KEY='nr-liveto-cart-uuid';
+ const subscribers=new Set();
+ let ensureReady,openShop,pending=null,reading=null,order=null,uuid=null,notice='',kind='idle';
+ const emit=()=>{const state=getState();subscribers.forEach(fn=>fn(state));};
+ const getState=()=>({busy:!!pending,uncertain:!!pending?.uncertain,order,notice,kind});
+ const summarize=o=>o&&typeof o.uuid==='string'&&Array.isArray(o.orderlines)?{uuid:o.uuid,status:o.status||'basket',expiration_time:o.expiration_time||null,orderlines:o.orderlines.filter(r=>Number.isInteger(Number(r.product))&&Number.isInteger(Number(r.quantity))).map(r=>({product:Number(r.product),quantity:Number(r.quantity)}))}:null;
+ function remember(o){order=o;uuid=o?.uuid||null;try{if(uuid)sessionStorage.setItem(KEY,uuid);else sessionStorage.removeItem(KEY);}catch{} }
+ function expectedResult(message,request){return message.command==='cart/add'&&Array.isArray(message.products)&&message.products.length===1&&Number(message.products[0].product)===request.product&&Number(message.products[0].quantity)===request.quantity;}
+ function classify(message,request){
+  const current=summarize(message.order),line=current?.orderlines.find(r=>r.product===request.product),before=request.before??0;
+  const present=!!line&&line.quantity>=before+request.quantity;
+  if(message.ok===true&&current&&present)return {kind:'success',order:current};
+  // Validation can fail after stock has already been reserved; never blindly repeat it.
+  const rejection=['no_products','invalid_product','invalid_quantity','invalid_navigate','add_failed'].includes(message.error?.type);
+  if(!rejection&&current&&present&&(request.before!==null||message.error?.type==='rule_error'||message.error?.type?.startsWith('rule_')))return {kind:'warning',order:current};
+  return {kind:rejection?'error':'uncertain',order:current};
+ }
+ function receive(event){
+  const frame=document.querySelector('#liveto-embed-container iframe');
+  if(event.origin!==ORIGIN||!frame||event.source!==frame.contentWindow)return;
+  let data=event.data;if(typeof data==='string'){try{data=JSON.parse(data);}catch{return;}}
+  const message=data?.message;if(!message||!pending||!pending.sent||!expectedResult(message,pending))return;
+  const request=pending,result=classify(message,request);clearTimeout(request.timer);
+  if(result.order)remember(result.order);
+  if(result.kind==='uncertain'){
+   request.uncertain=true;kind='uncertain';notice='Lisäyksen tulosta ei voitu varmistaa. Tarkista Liveton kori ennen uutta lisäystä.';emit();request.resolve({kind,notice});return;
+  }
+  pending=null;kind=result.kind;
+  notice=kind==='warning'?'Tuote on korissa, mutta Liveto ilmoittaa ostosäännöstä. Tarkista puuttuvat valinnat Liveton kaupassa.':kind==='error'?'Tuotetta ei saatu lisättyä koriin. Tarkista koko, määrä ja saatavuus.':'';
+  emit();request.resolve({kind,notice});
+ }
+ async function read(){
+  if(!uuid||reading)return reading;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  reading=(async()=>{try{
+   const response=await fetch(API+'/orders/'+encodeURIComponent(uuid)+'/',{credentials:'omit',cache:'no-store',signal:controller.signal});
+   if(response.status===404){remember(null);if(!pending){kind='expired';notice='Korivaraus päättyi tai kori poistettiin. Saatavuus tarkistetaan uudessa lisäyksessä.';}emit();return;}
+   if(!response.ok)throw Error('Order read failed');
+   const current=summarize(await response.json());if(!current)throw Error('Invalid order');remember(current);
+   if(pending?.uncertain){
+    const line=current.orderlines.find(r=>r.product===pending.product);
+    if(pending.before!==null&&line?.quantity>=pending.before+pending.quantity){clearTimeout(pending.timer);const resolve=pending.resolve;pending=null;kind='warning';notice='Lisäys löytyi Liveton korista. Tarkista korin sisältö Livetossa.';resolve({kind,notice});}
+   }
+   emit();
+  }catch{kind='read-error';notice='Korin ajantasaista tilaa ei saatu tarkistettua. Tarkista kori Livetossa.';emit();}finally{clearTimeout(timer);reading=null;}})();return reading;
+ }
+ async function add({product,quantity}){
+  if(pending)return {kind:'busy'};
+  product=Number(product);quantity=Number(quantity);
+  if(!Number.isInteger(product)||product<=0||!Number.isInteger(quantity)||quantity<=0)return {kind:'error',notice:'Tarkista tuote ja kappalemäärä.'};
+  const request={product,quantity,before:order?order.orderlines.filter(r=>r.product===product).reduce((n,r)=>n+r.quantity,0):null,sent:false};
+  pending=request;kind='adding';notice='Yhdistetään Liveton ostoskoriin…';emit();
+  try{await ensureReady();if(uuid)await read();
+   if(order&&order.status!=='basket'){pending=null;kind='error';notice='Aiempi tilaus on maksuvaiheessa tai päättynyt. Avaa Liveto-kauppa ennen uutta lisäystä.';emit();return {kind,notice};}
+   request.before=order?order.orderlines.filter(r=>r.product===product).reduce((n,r)=>n+r.quantity,0):null;
+   return await new Promise(resolve=>{
+    request.resolve=resolve;request.sent=true;
+    request.timer=setTimeout(()=>{if(pending!==request)return;request.uncertain=true;kind='uncertain';notice='Liveton vastaus viipyy. Lisäys saattoi onnistua. Älä lisää samaa valintaa uudelleen ennen korin tarkistamista.';emit();resolve({kind,notice});},20000);
+    notice='Lisätään valinta Liveton ostoskoriin…';emit();
+    try{window.LIVETO_JS_API('cart/add',{product,quantity});}catch{clearTimeout(request.timer);request.uncertain=true;kind='uncertain';notice='Lisäyksen tulos jäi epäselväksi. Tarkista kori Livetossa.';emit();resolve({kind,notice});}
+   });
+  }catch{if(!request.sent){pending=null;kind='error';notice='Liveto-kauppaa ei saatu ladattua. Tuotetta ei lähetetty lisättäväksi. Yritä uudelleen.';emit();}return {kind,notice};}
+ }
+ function init(options){ensureReady=options.ensureReady;openShop=options.openShop;try{uuid=sessionStorage.getItem(KEY);}catch{}
+  window.addEventListener('message',receive);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)read();});window.addEventListener('pageshow',()=>read());
+  document.addEventListener('click',e=>{if(e.target.closest('[data-cart-open]'))openShop();});
+  const observer=new MutationObserver(()=>{const dialog=document.querySelector('#liveto-embed-container');if(dialog&&!dialog.dataset.nrCartObserver){dialog.dataset.nrCartObserver='true';dialog.addEventListener('close',()=>read());}});observer.observe(document.body,{childList:true});
+  read();
+ }
+ return {init,add,read,getState,subscribe(fn){subscribers.add(fn);fn(getState());},classify};
+})();
