@@ -16,7 +16,18 @@ const relevant=document.body.dataset.page==='liput'?[slugTicket]:[slugMerch];
 const safeImage=u=>{if(typeof u!=='string'||!u.trim())return '';try{const url=new URL(u,location.href);return ['https:','http:'].includes(url.protocol)?url.href:'';}catch{return '';}};
 function available(p){const now=Date.now();return p.is_visible!==false&&p.is_available!==false&&!p.sold_out&&(!p.available_from||Date.parse(p.available_from)<=now)&&(!p.available_to||Date.parse(p.available_to)>now);}
 function validRows(rows){return Array.isArray(rows)&&rows.every(p=>p&&Number.isFinite(Number(p.product_category_id))&&typeof p.name==='string'&&Array.isArray(p.variants)&&p.variants.every(v=>Number.isFinite(Number(v.price))));}
-function normalize(p,slug){const variants=p.variants,prices=variants.map(v=>Number(v.price));return {id:String(p.product_category_id),kind:slug===slugTicket?'ticket':'merch',name:local(p.display_name)||p.name,description:plain(p.translated_description)||plain(p.description),price:prices.length?Math.min(...prices):null,image:safeImage(p.image||variants.find(v=>v.image)?.image)||imageFallback[p.product_category_id]||'',isAvailable:available(p),raw:p,source:slug};}
+function normalize(p,slug){
+ const variants=p.variants,prices=variants.map(v=>Number(v.price)),result={id:String(p.product_category_id),kind:slug===slugTicket?'ticket':'merch',name:local(p.display_name)||p.name,description:plain(p.translated_description)||plain(p.description),price:prices.length?Math.min(...prices):null,image:safeImage(p.image||variants.find(v=>v.image)?.image)||imageFallback[p.product_category_id]||'',isAvailable:available(p),raw:p,source:slug};
+ // Calendar, seat and registration products need Liveto's own selection flow.
+ if(result.kind==='ticket'&&p.product_type==='ticket'&&!p.is_seat&&!p.use_timespans&&!p.timespan_info&&!p.is_signup&&!p.receiver_info){
+  const min=Math.max(1,Number(p.min_order_quantity)||1),max=Number(p.max_order_quantity);
+  result.options=variants.filter(v=>Number.isInteger(Number(v.id))&&Number(v.id)>0&&!(v.series_cards?.length)).map(v=>({id:String(v.id),categoryId:result.id,name:local(v.display_name)||v.name||result.name,price:Number(v.price),available:result.isAvailable,soldOut:!!p.sold_out,min,max:Number.isInteger(max)&&max>=min?max:null}));
+  if(!result.options.length)delete result.options;
+  result.singleOption=result.options?.length===1;
+  result.range=prices.some(v=>v!==result.price);
+ }
+ return result;
+}
 function buildProducts(){
  const all=Object.entries(records).flatMap(([slug,rows])=>rows.filter(p=>p.is_visible!==false&&String(p.product_category_id)!=='48663').map(p=>normalize(p,slug)));
  const groups=new Map(),output=[];
@@ -45,12 +56,12 @@ function buildProducts(){
  return output;
 }
 function choiceFor(p){
- const previous=selectedMerch.get(p.id),option=p.options?.find(o=>o.id===previous?.id&&o.available);
+ const previous=selectedMerch.get(p.id),option=p.options?.find(o=>o.id===(previous?.id||(p.singleOption?p.options[0]?.id:null))&&o.available);
  if(!option){selectedMerch.delete(p.id);return null;}
- const quantity=Math.max(option.min,Math.min(option.max??Number.MAX_SAFE_INTEGER,Math.trunc(Number(previous.quantity)||option.min)));
+ const quantity=Math.max(option.min,Math.min(option.max??Number.MAX_SAFE_INTEGER,Math.trunc(Number(previous?.quantity)||option.min)));
  const choice={id:option.id,quantity};selectedMerch.set(p.id,choice);return {...choice,option};
 }
-function choiceMessage(p,choice){return choice?`Valittu: ${choice.option.name}, ${choice.quantity} kpl.`:'Valitse koko ja kappalemäärä lisätäksesi tuotteen koriin.';}
+function choiceMessage(p,choice){return choice?`Valittu: ${choice.option.name}, ${choice.quantity} kpl.`:p.kind==='ticket'?'Valitse lipputyyppi ja kappalemäärä.':'Valitse koko ja kappalemäärä lisätäksesi tuotteen koriin.';}
 function addButton(p,choice){
  const state=liveCart.getState(),phase=addButtonStates.get(p.id),busy=phase==='adding',success=phase==='success';
  const disabled=!choice||state.busy||busy||success||!states[p.source]?.live;
@@ -60,7 +71,7 @@ function addButton(p,choice){
 
 function merchandiseChoices(p){
  const choice=choiceFor(p),key=encodeURIComponent(p.id),statusId='choice-status-'+key;
- return `<div class="merch-selection" data-merch-group="${esc(p.id)}"><fieldset class="merch-options"><legend>Koko / vaihtoehto</legend>${p.options.map(o=>`<label class="size-option ${!o.available?'is-unavailable':''}"><input type="radio" name="size-${key}" value="${esc(o.id)}" data-merch-size="${esc(p.id)}" ${choice?.id===o.id?'checked':''} ${!o.available?'disabled':''} aria-describedby="${statusId}"><span>${esc(o.name)}${!o.available?`<small>${o.soldOut?'Loppuunmyyty':'Ei nyt myynnissä'}</small>`:''}</span></label>`).join('')}</fieldset><label class="quantity-label">Kappalemäärä <input type="number" inputmode="numeric" step="1" data-merch-quantity="${esc(p.id)}" value="${choice?.quantity??1}" min="${choice?.option.min??1}" ${choice?.option.max?`max="${choice.option.max}"`:''} ${choice?'':'disabled'}></label><p class="choice-status" id="${statusId}" role="status">${esc(choiceMessage(p,choice))}</p>${addButton(p,choice)}<p class="add-feedback ${esc(cartFeedback.get(p.id)?.kind||'')}" role="status">${esc(cartFeedback.get(p.id)?.text||'')}</p><p class="fine selection-stage">Lisää yksi koko kerrallaan. Voit lisätä sen jälkeen toisen koon. Koria muokataan ja tilaus maksetaan Livetossa.</p></div>`;
+ return `<div class="merch-selection" data-merch-group="${esc(p.id)}"><fieldset class="merch-options" ${p.singleOption?'hidden':''}><legend>${p.kind==='ticket'?'Lipputyyppi':'Koko / vaihtoehto'}</legend>${p.options.map(o=>`<label class="size-option ${!o.available?'is-unavailable':''}"><input type="radio" name="size-${key}" value="${esc(o.id)}" data-merch-size="${esc(p.id)}" ${choice?.id===o.id?'checked':''} ${!o.available?'disabled':''} aria-describedby="${statusId}"><span>${esc(o.name)}${!o.available?`<small>${o.soldOut?'Loppuunmyyty':'Ei nyt myynnissä'}</small>`:''}</span></label>`).join('')}</fieldset><label class="quantity-label">Kappalemäärä <input type="number" inputmode="numeric" step="1" data-merch-quantity="${esc(p.id)}" value="${choice?.quantity??1}" min="${choice?.option.min??1}" ${choice?.option.max?`max="${choice.option.max}"`:''} ${choice?'':'disabled'}></label><p class="choice-status" id="${statusId}" role="status">${esc(choiceMessage(p,choice))}</p>${addButton(p,choice)}<p class="add-feedback ${esc(cartFeedback.get(p.id)?.kind||'')}" role="status">${esc(cartFeedback.get(p.id)?.text||'')}</p><p class="fine selection-stage">${p.kind==='ticket'?'Voit jatkaa selaamista ja lisätä samaan koriin myös muita lippuja ja merch-tuotteita.':'Lisää yksi koko kerrallaan. Voit lisätä sen jälkeen toisen koon.'} Koria muokataan ja tilaus maksetaan Livetossa.</p></div>`;
 }
 function updateMerchChoice(id){
  const p=products.find(p=>p.id===id);if(!p)return;
@@ -71,7 +82,7 @@ function updateMerchChoice(id){
   el.querySelector('.choice-status').textContent=choiceMessage(p,choice);
   const old=el.querySelector('[data-cart-add]');old.outerHTML=addButton(p,choice);
   const feedback=cartFeedback.get(p.id),line=el.querySelector('.add-feedback');line.textContent=feedback?.text||'';line.className='add-feedback '+(feedback?.kind||'');
-  el.closest('.product').querySelector('.price').textContent=choice?money(choice.option.price):price(p);
+  el.closest('article').querySelector('.price').textContent=choice?money(choice.option.price):price(p);
  });
 }
 
@@ -82,7 +93,7 @@ function product(p){return `<article class="product" ${p.groupSlug?`id="tuote-${
 function ticket(p){return `<article class="ticket"><div><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p></div><div class="ticket-action"><span class="price">${price(p)}</span>${selection(p)}</div>${debug(p)}</article>`;}
 function render(){products=buildProducts();const tickets=products.filter(p=>p.kind==='ticket'),merch=products.filter(p=>p.kind==='merch');if($('#tickets'))$('#tickets').innerHTML=tickets.length?tickets.map(ticket).join(''):'<p>Lippuja ei ole listattuna.</p>';if($('#products'))$('#products').innerHTML=merch.length?merch.map(product).join(''):'<p>Tuotteita ei ole listattuna.</p>';if($('#teaser-products'))$('#teaser-products').innerHTML=merch.slice(0,3).map(product).join('');document.querySelectorAll('[data-valco-product]').forEach(el=>{const p=products.find(p=>p.id===el.dataset.valcoProduct);el.innerHTML=p?`<div class="feature-buy"><span class="price">${price(p)}</span>${selection(p)}</div>${debug(p)}`:'<p>Tuotetta ei ole tällä hetkellä Liveton listauksessa.</p>';});renderStatus();renderDiagnostics();if(!fragmentLocated&&location.hash){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target){fragmentLocated=true;requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}}}
 function renderStatus(){document.querySelectorAll('[data-source-status]').forEach(e=>{e.replaceChildren();for(const slug of relevant){const s=states[slug];if(!s)continue;const line=document.createElement('p');line.textContent=s.label;e.append(line);if(!s.loading&&!s.live){const btn=document.createElement('button');btn.className='text-button';btn.textContent='Yritä päivittää tuotetiedot';btn.dataset.retry=slug;e.append(btn);}}});}
-function renderDiagnostics(){const el=$('#global-diagnostics');el.hidden=!diagnostics;el.innerHTML=`<h3>Aineisto ja integraatio</h3><p>Liput ja tuotteet luetaan julkisesta Liveto-APIsta. Varatallenteen päivä: ${esc(snapshotDate)}. Hinta näytetään API:n price-kentästä; service_fee-kenttää ei lisätä toistamiseen.</p><p>Alakategorian sisältävät merch-kategoriat ryhmitellään subcategory.slug-tunnisteella. Vaihtoehdot tulevat variants-tiedoista; koriinlisäys käyttää Liveton vahvistettua vastausta ja varaa oikeaa saldoa. Kokoa/määrää ei ylläpidetä omana korina. Vanhan hupparin Unisex- ja Ladyfit-kategoriat yhdistetään esittelyssä. Koot ovat nykyisten tuotteiden nimiin sisältyviä kokovälejä, eivät erikseen varastoitavia kokoja. Keksityt loppuunmyydyt koot on poistettu. Hupparin kuva on nykyisen sivuston viitekuva.</p><p>Liveto on alkuperäinen tuotantoupotus, ei simulaatio. Sen asetuksia tai käyttöliittymää ei muokata. Nykyinen konfiguraatio sisältää vain Nummirock 2027 -tapahtuman ja lippumoduulin. Oheistuote- ja saunareitit odottavat Liveto-asetuksia ja oikeita tunnisteita.</p><p>Valcon ominaisuudet ja saunan esittely perustuvat nykyisiin julkisiin sivuihin. Saunan vuoden 2027 vuoroja ja hintoja ei ole keksitty. Sivun käyttämättömät linkit ovat aria-disabled-elementtejä ilman hrefiä.</p><pre>${esc(JSON.stringify(states,null,2))}</pre>`;document.querySelectorAll('.product>.api-info,.ticket>.api-info,[data-valco-product]>.api-info').forEach(e=>e.hidden=!diagnostics);}
+function renderDiagnostics(){const el=$('#global-diagnostics');el.hidden=!diagnostics;el.innerHTML=`<h3>Aineisto ja integraatio</h3><p>Liput ja tuotteet luetaan julkisesta Liveto-APIsta. Varatallenteen päivä: ${esc(snapshotDate)}. Hinta näytetään API:n price-kentästä; service_fee-kenttää ei lisätä toistamiseen.</p><p>Tavallisten pääsylippujen variantti ja määrä lisätään samaan Liveto-koriin. Aikaväli-, istumapaikka- ja ilmoittautumistuotteet ohjataan Livetoon. Alakategorian sisältävät merch-kategoriat ryhmitellään subcategory.slug-tunnisteella. Vaihtoehdot tulevat variants-tiedoista; koriinlisäys käyttää Liveton vahvistettua vastausta ja varaa oikeaa saldoa. Kokoa/määrää ei ylläpidetä omana korina. Vanhan hupparin Unisex- ja Ladyfit-kategoriat yhdistetään esittelyssä. Koot ovat nykyisten tuotteiden nimiin sisältyviä kokovälejä, eivät erikseen varastoitavia kokoja. Keksityt loppuunmyydyt koot on poistettu. Hupparin kuva on nykyisen sivuston viitekuva.</p><p>Liveto on alkuperäinen tuotantoupotus, ei simulaatio. Sen asetuksia tai käyttöliittymää ei muokata. Nykyinen konfiguraatio sisältää vain Nummirock 2027 -tapahtuman ja lippumoduulin. Oheistuote- ja saunareitit odottavat Liveto-asetuksia ja oikeita tunnisteita.</p><p>Valcon ominaisuudet ja saunan esittely perustuvat nykyisiin julkisiin sivuihin. Saunan vuoden 2027 vuoroja ja hintoja ei ole keksitty. Sivun käyttämättömät linkit ovat aria-disabled-elementtejä ilman hrefiä.</p><pre>${esc(JSON.stringify(states,null,2))}</pre>`;document.querySelectorAll('.product>.api-info,.ticket>.api-info,[data-valco-product]>.api-info').forEach(e=>e.hidden=!diagnostics);}
 async function refresh(slug){if(states[slug]?.loading)return;const previous=states[slug]?.label||'';states[slug]={...states[slug],loading:true,live:false,label:(previous?previous+' · ':'')+'Päivitetään Livetosta…'};renderStatus();const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000),slow=setTimeout(()=>{states[slug].label='Liveton tuotehaku on hidas. Näytetään aiemmin tallennetut tiedot.';renderStatus();},5000),start=Date.now();try{const response=await fetch('https://api.liveto.io/api/v1/events/'+slug+'/products/',{signal:controller.signal,credentials:'omit',cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const rows=await response.json();if(!validRows(rows))throw Error('Odottamaton tuotevastaus');records[slug]=rows;const at=new Date().toISOString();states[slug]={live:true,loading:false,at,ms:Date.now()-start,label:'Tuotetiedot päivitetty Livetosta.'};try{localStorage.setItem('nr-proto-catalog-v2:'+slug,JSON.stringify({rows,at}));}catch{}}catch(error){states[slug]={...states[slug],live:false,loading:false,error:error.name==='AbortError'?'Aikakatkaisu 12 s':error.message,label:'Ajantasaista hakua ei saatu tehtyä. Näytetään tallennetut tiedot '+(states[slug].at?new Date(states[slug].at).toLocaleDateString('fi-FI'):snapshotDate)+'. Saatavuus vahvistetaan Livetossa.'};}finally{clearTimeout(timer);clearTimeout(slow);render();}}
 function showDialog(id){returnFocus=document.activeElement;$('#'+id).showModal();}
 function closeDialog(id){$('#'+id).close();}
@@ -115,12 +126,12 @@ async function ensureCartReady(){
 }
 async function submitMerch(id){
  const p=products.find(p=>p.id===id),choice=p&&choiceFor(p);if(!choice||liveCart.getState().busy||!states[p.source]?.live||addButtonStates.has(id))return;
- const requested={name:p.name,size:choice.option.name,quantity:choice.quantity};
+ const requested={name:p.name,option:choice.option.name,quantity:choice.quantity};
  addButtonStates.set(id,'adding');cartFeedback.delete(id);updateMerchChoice(id);
  const result=await liveCart.add({product:Number(choice.id),quantity:choice.quantity});
  if(result.kind==='success'||result.kind==='warning'){
   selectedMerch.delete(id);addButtonStates.set(id,'success');
-  cartFeedback.set(id,{kind:result.kind,text:`Lisätty Liveton koriin: ${requested.name}, ${requested.size}, ${requested.quantity} kpl.${result.notice?' '+result.notice:''}`});updateMerchChoice(id);
+  cartFeedback.set(id,{kind:result.kind,text:`Lisätty Liveton koriin: ${requested.name}${requested.option!==requested.name?', '+requested.option:''}, ${requested.quantity} kpl.${result.notice?' '+result.notice:''}`});updateMerchChoice(id);
   setTimeout(()=>{addButtonStates.delete(id);updateMerchChoice(id);},1200);
  }else{
   addButtonStates.delete(id);cartFeedback.set(id,{kind:result.kind,text:result.notice||'Lisäystä ei voitu tehdä.'});updateMerchChoice(id);
