@@ -1,114 +1,6 @@
 {
-  "snapshotDate": "2026-12-05",
+  "snapshotDate": "2026-12-10",
   "events": {
-    "nummirock-2027": [
-      {
-        "timespan_info": null,
-        "product_category_id": 48833,
-        "name": "#OISPANUMMI3 4pv",
-        "display_name": {
-          "en": "#OISPANUMMI3 4d",
-          "fi": "#OISPANUMMI3 4pv"
-        },
-        "translated_description": {
-          "en": "<p>Four days<br>Includes a parking spot and tent site at Nummirock's legendary campground.</p>",
-          "fi": "<p>Neljä päivää<br>Lippu sisältää auto- ja telttapaikan.</p>"
-        },
-        "ticket_description": {
-          "en": "",
-          "fi": "",
-          "se": ""
-        },
-        "description": "",
-        "image": "",
-        "is_available": true,
-        "available_from": "2026-10-31T22:00:00Z",
-        "available_to": "2026-12-31T21:59:00Z",
-        "valid_from": null,
-        "valid_until": null,
-        "sold_out": false,
-        "variants": [
-          {
-            "id": 76649,
-            "name": "#OISPANUMMI3 4pv",
-            "display_name": {
-              "en": "#OISPANUMMI3 4 days",
-              "fi": "#OISPANUMMI3 4pv"
-            },
-            "price": 239.0,
-            "tax": 28.55,
-            "service_fee": 1.5,
-            "image": "",
-            "display_priority": 0,
-            "series_cards": []
-          }
-        ],
-        "max_order_quantity": 10,
-        "min_order_quantity": 1,
-        "is_seat": false,
-        "is_signup": false,
-        "send_pdf": true,
-        "receiver_info": null,
-        "is_visible": true,
-        "product_type": "ticket",
-        "subcategory": null,
-        "display_priority": 0,
-        "use_timespans": false
-      },
-      {
-        "timespan_info": null,
-        "product_category_id": 48834,
-        "name": "#OISPANUMMI3 Premium 4pv",
-        "display_name": {
-          "en": "#OISPANUMMI3 Premium 4 days",
-          "fi": "#OISPANUMMI3 Premium 4pv"
-        },
-        "translated_description": {
-          "en": "<p>Four days<br>Includes a parking spot and tent site at Nummirock's legendary campground.</p>",
-          "fi": "<p>Neljä päivää<br>Lippu sisältää auto- ja telttapaikan.</p>"
-        },
-        "ticket_description": {
-          "en": "",
-          "fi": "",
-          "se": ""
-        },
-        "description": "",
-        "image": "",
-        "is_available": true,
-        "available_from": "2026-10-31T22:00:00Z",
-        "available_to": "2026-12-31T21:59:00Z",
-        "valid_from": null,
-        "valid_until": null,
-        "sold_out": false,
-        "variants": [
-          {
-            "id": 76650,
-            "name": "#OISPANUMMI3 Premium 4pv",
-            "display_name": {
-              "en": "#OISPANUMMI3 Premium 4 days",
-              "fi": "#OISPANUMMI3 Premium 4pv"
-            },
-            "price": 299.0,
-            "tax": 35.69,
-            "service_fee": 1.5,
-            "image": "",
-            "display_priority": 0,
-            "series_cards": []
-          }
-        ],
-        "max_order_quantity": 10,
-        "min_order_quantity": 1,
-        "is_seat": false,
-        "is_signup": false,
-        "send_pdf": true,
-        "receiver_info": null,
-        "is_visible": true,
-        "product_type": "ticket",
-        "subcategory": null,
-        "display_priority": 0,
-        "use_timespans": false
-      }
-    ],
     "nummirock-shop": [
       {
         "timespan_info": null,
@@ -484,6 +376,136 @@
       },
       {
         "timespan_info": null,
+        "product_category_id": 50849,
+        "name": "TESTI - Huppari musta unisex - M",
+        "display_name": {
+          "fi": "TESTI - Huppari musta unisex - M"
+        },
+        "translated_description": {
+          "fi": "<p><strong>Integraation testituote. Ei oikea toimitettava tuote.</strong></p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-12-10T04:23:00Z",
+        "available_to": "2027-05-31T20:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 80586,
+            "name": "M",
+            "display_name": {
+              "fi": "M"
+            },
+            "price": 66.5,
+            "tax": 13.51,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 3,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": false,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "merchandise",
+        "subcategory": {
+          "name": "TESTI – Huppari musta unisex",
+          "display_name": {
+            "en": "",
+            "fi": "TESTI – Huppari musta unisex",
+            "se": ""
+          },
+          "description": {
+            "en": "",
+            "fi": "Integraatiotesti. Saman hupparimallin koot ryhmitellään tähän. Ei oikea toimitettava tuote.",
+            "se": ""
+          },
+          "icon": "",
+          "slug": "testi-huppari-musta-unisex",
+          "display_priority": 0
+        },
+        "display_priority": 0,
+        "use_timespans": false
+      },
+      {
+        "timespan_info": null,
+        "product_category_id": 50848,
+        "name": "TESTI – Huppari musta unisex – S",
+        "display_name": {
+          "fi": "TESTI – Huppari musta unisex – S"
+        },
+        "translated_description": {
+          "fi": "<p><strong>Integraation testituote. Ei oikea toimitettava tuote.</strong></p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-12-10T04:23:00Z",
+        "available_to": "2027-05-31T20:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 80585,
+            "name": "S",
+            "display_name": {
+              "fi": "S"
+            },
+            "price": 66.5,
+            "tax": 13.51,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 3,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": false,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "merchandise",
+        "subcategory": {
+          "name": "TESTI – Huppari musta unisex",
+          "display_name": {
+            "en": "",
+            "fi": "TESTI – Huppari musta unisex",
+            "se": ""
+          },
+          "description": {
+            "en": "",
+            "fi": "Integraatiotesti. Saman hupparimallin koot ryhmitellään tähän. Ei oikea toimitettava tuote.",
+            "se": ""
+          },
+          "icon": "",
+          "slug": "testi-huppari-musta-unisex",
+          "display_priority": 0
+        },
+        "display_priority": 0,
+        "use_timespans": false
+      },
+      {
+        "timespan_info": null,
         "product_category_id": 48610,
         "name": "Valco Nordel Micro Nummirock Editoin",
         "display_name": {
@@ -528,6 +550,114 @@
         "receiver_info": null,
         "is_visible": true,
         "product_type": "merchandise",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      }
+    ],
+    "nummirock-2027": [
+      {
+        "timespan_info": null,
+        "product_category_id": 48833,
+        "name": "#OISPANUMMI3 4pv",
+        "display_name": {
+          "en": "#OISPANUMMI3 4d",
+          "fi": "#OISPANUMMI3 4pv"
+        },
+        "translated_description": {
+          "en": "<p>Four days<br>Includes a parking spot and tent site at Nummirock's legendary campground.</p>",
+          "fi": "<p>Neljä päivää<br>Lippu sisältää auto- ja telttapaikan.</p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-31T22:00:00Z",
+        "available_to": "2026-12-31T21:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76649,
+            "name": "#OISPANUMMI3 4pv",
+            "display_name": {
+              "en": "#OISPANUMMI3 4 days",
+              "fi": "#OISPANUMMI3 4pv"
+            },
+            "price": 239.0,
+            "tax": 28.55,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 10,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "ticket",
+        "subcategory": null,
+        "display_priority": 0,
+        "use_timespans": false
+      },
+      {
+        "timespan_info": null,
+        "product_category_id": 48834,
+        "name": "#OISPANUMMI3 Premium 4pv",
+        "display_name": {
+          "en": "#OISPANUMMI3 Premium 4 days",
+          "fi": "#OISPANUMMI3 Premium 4pv"
+        },
+        "translated_description": {
+          "en": "<p>Four days<br>Includes a parking spot and tent site at Nummirock's legendary campground.</p>",
+          "fi": "<p>Neljä päivää<br>Lippu sisältää auto- ja telttapaikan.</p>"
+        },
+        "ticket_description": {
+          "en": "",
+          "fi": "",
+          "se": ""
+        },
+        "description": "",
+        "image": "",
+        "is_available": true,
+        "available_from": "2026-10-31T22:00:00Z",
+        "available_to": "2026-12-31T21:59:00Z",
+        "valid_from": null,
+        "valid_until": null,
+        "sold_out": false,
+        "variants": [
+          {
+            "id": 76650,
+            "name": "#OISPANUMMI3 Premium 4pv",
+            "display_name": {
+              "en": "#OISPANUMMI3 Premium 4 days",
+              "fi": "#OISPANUMMI3 Premium 4pv"
+            },
+            "price": 299.0,
+            "tax": 35.69,
+            "service_fee": 1.5,
+            "image": "",
+            "display_priority": 0,
+            "series_cards": []
+          }
+        ],
+        "max_order_quantity": 10,
+        "min_order_quantity": 1,
+        "is_seat": false,
+        "is_signup": false,
+        "send_pdf": true,
+        "receiver_info": null,
+        "is_visible": true,
+        "product_type": "ticket",
         "subcategory": null,
         "display_priority": 0,
         "use_timespans": false
