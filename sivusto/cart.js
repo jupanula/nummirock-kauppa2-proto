@@ -37,9 +37,11 @@ window.NummirockCart=(()=>{
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   reading=(async()=>{try{
    const response=await fetch(API+'/orders/'+encodeURIComponent(uuid)+'/',{credentials:'omit',cache:'no-store',signal:controller.signal});
-   if(response.status===404){remember(null);if(!pending){kind='expired';notice='Korivaraus päättyi tai kori poistettiin. Saatavuus tarkistetaan uudessa lisäyksessä.';}emit();return;}
+   if(response.status===404){remember(null);if(!pending){kind='idle';notice='';}emit();return;}
    if(!response.ok)throw Error('Order read failed');
-   const current=summarize(await response.json());if(!current)throw Error('Invalid order');remember(current);
+   const current=summarize(await response.json());if(!current)throw Error('Invalid order');
+   if(current.status==='basket'&&!current.orderlines.some(r=>r.quantity>0)){remember(null);if(!pending){kind='idle';notice='';}emit();return;}
+   remember(current);
    if(pending?.uncertain){
     const line=current.orderlines.find(r=>r.product===pending.product);
     if(pending.before!==null&&line?.quantity>=pending.before+pending.quantity){clearTimeout(pending.timer);const resolve=pending.resolve;pending=null;kind='warning';notice='Lisäys löytyi Liveton korista. Tarkista korin sisältö Livetossa.';resolve({kind,notice});}
