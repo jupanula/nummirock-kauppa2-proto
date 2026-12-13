@@ -197,7 +197,7 @@ async function openLivetoCart(){
   const url=new URL(frame.src),dropId=url.hash.split('/')[1];
   if(url.origin!=='https://cdnpub.liveto.io'||!dropId||!/^[a-f0-9-]{36}$/i.test(dropId))throw Error('Tuntematon Liveto-osoite');
   url.hash='/'+dropId+'/checkout';
-  if(frame.src!==url.href)frame.src=url.href;
+  frame.src=url.href;
   if(!dialog.open)dialog.showModal();
  }catch{showDialog('liveto-error');}
 }
