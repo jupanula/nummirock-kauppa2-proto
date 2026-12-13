@@ -187,21 +187,9 @@ function renderCartPanel(){
  notice.textContent=message;notice.hidden=!message;
 
 }
-// Liveto currently exposes no standalone checkout command. Navigate its native
-// checkout URL inside the existing embed, preserving the existing cart session.
-async function openLivetoCart(){
- try{
-  await ensureCartReady();
-  const dialog=$('#liveto-embed-container'),frame=dialog?.querySelector('iframe');
-  if(!frame||!dialog?.showModal)throw Error('Liveton upotus puuttuu');
-  const url=new URL(frame.src),dropId=url.hash.split('/')[1];
-  if(url.origin!=='https://cdnpub.liveto.io'||!dropId||!/^[a-f0-9-]{36}$/i.test(dropId))throw Error('Tuntematon Liveto-osoite');
-  url.hash='/'+dropId+'/checkout';
-  frame.src=url.href;
-  if(!dialog.open)dialog.showModal();
- }catch{showDialog('liveto-error');}
-}
-liveCart.init({ensureReady:ensureCartReady,openShop:openLivetoCart});
+// Standalone checkout opening is not offered by Liveto's current public API.
+// Use its supported default opening; the buyer opens their cart in Liveto.
+liveCart.init({ensureReady:ensureCartReady,openShop:()=>launchShop('default')});
 liveCart.subscribe(()=>{products.filter(p=>p.options).forEach(p=>updateMerchChoice(p.id));renderCartPanel();});
 setInterval(renderCartPanel,1000);
 $('#open-current-liveto').onclick=()=>{closeDialog('route-notice');launchShop(pendingRoute==='sauna'?'tickets':'merch');};$('#retry-shop').onclick=()=>{closeDialog('liveto-error');launchShop(lastShop);};$('#reopen-shop').onclick=()=>launchShop(lastShop);$('#debug-toggle').onchange=e=>{diagnostics=e.target.checked;renderDiagnostics();};document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close();});d.addEventListener('close',()=>returnFocus?.focus());});
