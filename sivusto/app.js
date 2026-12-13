@@ -68,15 +68,15 @@ function addButton(p,choice){
  const state=liveCart.getState(),phase=addButtonStates.get(p.id),busy=phase==='adding',success=phase==='success';
  const disabled=!choice||state.busy||busy||success||!states[p.source]?.live;
  const label=busy?'<span class="spinner" aria-hidden="true"></span> Lisätään…':success?'✓ Lisätty koriin':'Lisää koriin';
- return `<button class="button merch-add ${success?'is-success':''}" data-cart-add="${esc(p.id)}" ${disabled?'disabled':''} aria-busy="${busy}">${label}</button>`;
+ return `<button class="button merch-add ${success?'is-success':''}" data-cart-add="${esc(p.id)}" ${disabled?'disabled':''} aria-busy="${busy}" aria-live="polite">${label}</button>`;
 }
 
 function quantityOptions(choice,quantity=1){
  return Array.from({length:10},(_,i)=>{const n=i+1;return `<option value="${n}" ${n===quantity?'selected':''} ${choice&&(n<choice.option.min||n>(choice.option.max??10))?'disabled':''}>${n} kpl</option>`;}).join('');
 }
 function merchandiseChoices(p){
- const choice=choiceFor(p),key=encodeURIComponent(p.id),statusId='choice-status-'+key;
- return `<div class="merch-selection" data-merch-group="${esc(p.id)}"><div class="merch-dropdowns"><label class="option-label" ${p.singleOption?'hidden':''}>${p.kind==='ticket'?'Lipputyyppi':'Vaihtoehto'}<select data-merch-size="${esc(p.id)}" aria-describedby="${statusId}"><option value="" ${!choice?'selected':''}>Valitse</option>${p.options.map(o=>`<option value="${esc(o.id)}" ${choice?.id===o.id?'selected':''} ${!o.available?'disabled':''}>${esc(o.name)}${!o.available?' – '+(o.soldOut?'Loppuunmyyty':'Ei nyt myynnissä'):''}</option>`).join('')}</select></label><label class="quantity-label">Kappalemäärä<select data-merch-quantity="${esc(p.id)}">${quantityOptions(choice,choice?.quantity??selectedQuantities.get(p.id)??1)}</select></label></div><p class="choice-status" id="${statusId}" role="status">${esc(choiceMessage(p,choice))}</p>${addButton(p,choice)}<p class="add-feedback ${esc(cartFeedback.get(p.id)?.kind||'')}" role="status">${esc(cartFeedback.get(p.id)?.text||'')}</p><p class="fine selection-stage">${p.kind==='ticket'?'Voit jatkaa selaamista ja lisätä samaan koriin myös muita lippuja ja merch-tuotteita.':p.groupSlug?'Lisää yksi vaihtoehto kerrallaan. Voit lisätä sen jälkeen toisen vaihtoehdon.':'Voit jatkaa selaamista ja lisätä samaan koriin muita tuotteita ja lippuja.'} Koria muokataan ja tilaus maksetaan Livetossa.</p></div>`;
+ const choice=choiceFor(p);
+ return `<div class="merch-selection" data-merch-group="${esc(p.id)}"><div class="merch-dropdowns"><label class="option-label" ${p.singleOption?'hidden':''}>${p.kind==='ticket'?'Lipputyyppi':'Vaihtoehto'}<select data-merch-size="${esc(p.id)}"><option value="" ${!choice?'selected':''}>Valitse</option>${p.options.map(o=>`<option value="${esc(o.id)}" ${choice?.id===o.id?'selected':''} ${!o.available?'disabled':''}>${esc(o.name)}${!o.available?' – '+(o.soldOut?'Loppuunmyyty':'Ei nyt myynnissä'):''}</option>`).join('')}</select></label><label class="quantity-label">Määrä<select data-merch-quantity="${esc(p.id)}">${quantityOptions(choice,choice?.quantity??selectedQuantities.get(p.id)??1)}</select></label></div>${addButton(p,choice)}<p class="add-feedback ${esc(cartFeedback.get(p.id)?.kind||'')}" role="status">${esc(cartFeedback.get(p.id)?.text||'')}</p></div>`;
 }
 function updateMerchChoice(id){
  const p=products.find(p=>p.id===id);if(!p)return;
@@ -84,7 +84,6 @@ function updateMerchChoice(id){
  document.querySelectorAll('[data-merch-group]').forEach(el=>{if(el.dataset.merchGroup!==id)return;
   const variant=el.querySelector('[data-merch-size]');variant.value=choice?.id??'';variant.disabled=liveCart.getState().busy;
   const q=el.querySelector('[data-merch-quantity]');q.disabled=liveCart.getState().busy;q.innerHTML=quantityOptions(choice,choice?.quantity??selectedQuantities.get(id)??1);
-  el.querySelector('.choice-status').textContent=choiceMessage(p,choice);
   const old=el.querySelector('[data-cart-add]');old.outerHTML=addButton(p,choice);
   const feedback=cartFeedback.get(p.id),line=el.querySelector('.add-feedback');line.textContent=feedback?.text||'';line.className='add-feedback '+(feedback?.kind||'');
   const priceLabel=(el.closest('article')||el.parentElement).querySelector('.price');if(priceLabel)priceLabel.textContent=choice?money(choice.option.price):price(p);
@@ -156,12 +155,11 @@ async function ensureCartReady(){
 }
 async function submitMerch(id){
  const p=products.find(p=>p.id===id),choice=p&&choiceFor(p);if(!choice||liveCart.getState().busy||!states[p.source]?.live||addButtonStates.has(id))return;
- const requested={name:p.name,option:choice.option.name,quantity:choice.quantity};
  addButtonStates.set(id,'adding');cartFeedback.delete(id);updateMerchChoice(id);
  const result=await liveCart.add({product:Number(choice.id),quantity:choice.quantity});
  if(result.kind==='success'||result.kind==='warning'){
   selectedMerch.delete(id);selectedQuantities.delete(id);addButtonStates.set(id,'success');
-  cartFeedback.set(id,{kind:result.kind,text:`Lisätty Liveton koriin: ${requested.name}${requested.option!==requested.name?', '+requested.option:''}, ${requested.quantity} kpl.${result.notice?' '+result.notice:''}`});updateMerchChoice(id);
+  cartFeedback.set(id,{kind:result.kind,text:result.kind==='warning'?result.notice||'Tuote lisättiin. Tarkista tilauksen vaatimukset Livetossa.':''});updateMerchChoice(id);
   setTimeout(()=>{addButtonStates.delete(id);updateMerchChoice(id);},1200);
  }else{
   addButtonStates.delete(id);cartFeedback.set(id,{kind:result.kind,text:result.notice||'Lisäystä ei voitu tehdä.'});updateMerchChoice(id);
