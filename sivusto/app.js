@@ -174,7 +174,7 @@ function renderCartPanel(){
  panel.hidden=!hasItems&&!state.notice&&!state.busy;
  if(panel.hidden)return;
  const notice=panel.querySelector('[data-cart-notice]'),timer=panel.querySelector('[data-cart-timer]'),expires=Date.parse(state.order?.expiration_time);
- let message=state.notice||'';
+ let message=state.kind==='adding'?'':state.notice||'';
  timer.textContent='';timer.hidden=true;
  if(state.order?.status==='basket'&&Number.isFinite(expires)){
   const seconds=Math.max(0,Math.ceil((expires-Date.now())/1000));
@@ -187,7 +187,21 @@ function renderCartPanel(){
  notice.textContent=message;notice.hidden=!message;
 
 }
-liveCart.init({ensureReady:ensureCartReady,openShop:()=>launchShop('default')});
+// Liveto currently exposes no standalone checkout command. Navigate its native
+// checkout URL inside the existing embed, preserving the existing cart session.
+async function openLivetoCart(){
+ try{
+  await ensureCartReady();
+  const dialog=$('#liveto-embed-container'),frame=dialog?.querySelector('iframe');
+  if(!frame||!dialog?.showModal)throw Error('Liveton upotus puuttuu');
+  const url=new URL(frame.src),dropId=url.hash.split('/')[1];
+  if(url.origin!=='https://cdnpub.liveto.io'||!dropId||!/^[a-f0-9-]{36}$/i.test(dropId))throw Error('Tuntematon Liveto-osoite');
+  url.hash='/'+dropId+'/checkout';
+  if(frame.src!==url.href)frame.src=url.href;
+  if(!dialog.open)dialog.showModal();
+ }catch{showDialog('liveto-error');}
+}
+liveCart.init({ensureReady:ensureCartReady,openShop:openLivetoCart});
 liveCart.subscribe(()=>{products.filter(p=>p.options).forEach(p=>updateMerchChoice(p.id));renderCartPanel();});
 setInterval(renderCartPanel,1000);
 $('#open-current-liveto').onclick=()=>{closeDialog('route-notice');launchShop(pendingRoute==='sauna'?'tickets':'merch');};$('#retry-shop').onclick=()=>{closeDialog('liveto-error');launchShop(lastShop);};$('#reopen-shop').onclick=()=>launchShop(lastShop);$('#debug-toggle').onchange=e=>{diagnostics=e.target.checked;renderDiagnostics();};document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close();});d.addEventListener('close',()=>returnFocus?.focus());});
