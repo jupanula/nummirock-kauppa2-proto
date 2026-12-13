@@ -173,13 +173,19 @@ function renderCartPanel(){
  const hasItems=state.order?.orderlines.some(row=>row.quantity>0);
  panel.hidden=!hasItems&&!state.notice&&!state.busy;
  if(panel.hidden)return;
- panel.querySelector('[data-cart-notice]').textContent=state.notice||(state.order?.status==='pending'?'Maksaminen on kesken Livetossa.':state.order&&['paid','billing'].includes(state.order.status)?'Tilaus on käsitelty Livetossa.':'Valintasi ovat Liveton ostoskorissa.');
- const timer=panel.querySelector('[data-cart-timer]'),expires=Date.parse(state.order?.expiration_time);
- timer.textContent='';
+ const notice=panel.querySelector('[data-cart-notice]'),timer=panel.querySelector('[data-cart-timer]'),expires=Date.parse(state.order?.expiration_time);
+ let message=state.notice||'';
+ timer.textContent='';timer.hidden=true;
  if(state.order?.status==='basket'&&Number.isFinite(expires)){
-  const seconds=Math.max(0,Math.ceil((expires-Date.now())/1000));timer.textContent=seconds?`Korivarauksen aikaa jäljellä ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`:'Varausaika päättyi. Tarkista korin tilanne Livetossa.';
-  if(!seconds&&expiryChecked!==state.order.uuid+expires){expiryChecked=state.order.uuid+expires;liveCart.read();}
+  const seconds=Math.max(0,Math.ceil((expires-Date.now())/1000));
+  if(seconds){timer.textContent=` (${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')})`;timer.hidden=false;}
+  else{
+   message=message||'Varausaika päättyi. Tarkista korin tilanne Livetossa.';
+   if(expiryChecked!==state.order.uuid+expires){expiryChecked=state.order.uuid+expires;liveCart.read();}
+  }
  }
+ notice.textContent=message;notice.hidden=!message;
+
 }
 liveCart.init({ensureReady:ensureCartReady,openShop:()=>launchShop('default')});
 liveCart.subscribe(()=>{products.filter(p=>p.options).forEach(p=>updateMerchChoice(p.id));renderCartPanel();});
