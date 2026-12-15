@@ -1,82 +1,60 @@
 'use strict';
 /* Optional compatibility adapter. All knowledge of Liveto's INTERNAL checkout
- * route belongs here. No cart/add, order mutations, iframe-content access or
- * simulated clicks. Disable centrally in liveto-config.js when Liveto changes.
+ * route and the tested embed build belongs here. Disable centrally using
+ * directCheckoutEnabled=false. No cart writes, simulated clicks or frame reloads.
  */
 window.NummirockDirectCheckout = (() => {
-  let opening = null;
-  async function attempt(config) {
+  const ORIGIN = 'https://cdnpub.liveto.io';
+  let observer = null, viewSequence = 0;
+  function testedUrl(config) {
+    try {
+      const url = new URL(config.checkoutEmbedUrl);
+      if (url.origin !== ORIGIN || !/^\/js\/mfe\/dropEmbed\/[a-f0-9]+\/index\.html$/.test(url.pathname) ||
+          !/^[a-f0-9-]{36}$/.test(config.dropId)) return null;
+      return url;
+    } catch { return null; }
+  }
+  function prepare(config) {
+    if (!config?.directCheckoutEnabled || !testedUrl(config) || observer) return;
+    // Pin the native iframe at CREATION, before it initializes or receives
+    // cart/add. @master redirects to a versioned URL; navigating back to
+    // @master later reloads the iframe and can lose native cart restoration.
+    // A MutationObserver runs before the newly inserted iframe's load task.
+    const pin = () => {
+      const frame = document.querySelector('#liveto-embed-container iframe');
+      if (!frame) return;
+      observer.disconnect();observer = null;
+      const original = new URL(frame.getAttribute('src'), location.href);
+      const target = testedUrl(config);
+      if (original.origin !== ORIGIN || original.pathname !== '/js/mfe/dropEmbed/@master/index.html' ||
+          original.hash !== '#/' + config.dropId) return;
+      target.search = original.search;
+      target.hash = original.hash;
+      frame.dataset.nrCheckoutBuild = target.pathname;
+      frame.src = target.href;
+    };
+    observer = new MutationObserver(pin);
+    observer.observe(document.body, { childList: true, subtree: true });
+    pin();
+  }
+  async function open(config) {
+    if (!config?.directCheckoutEnabled) return false;
     const dialog = document.querySelector('#liveto-embed-container');
     const frame = dialog?.querySelector('iframe');
-    if (!dialog || !frame || typeof dialog.showModal !== 'function') return false;
-    const original = frame.getAttribute('src');
-    let target;
-    try {
-      target = new URL(original, location.href);
-      // Fail closed on an unknown embed/version; never guess another URL.
-      if (target.origin !== 'https://cdnpub.liveto.io' ||
-          target.pathname !== '/js/mfe/dropEmbed/@master/index.html' ||
-          !/^[a-f0-9-]{36}$/.test(config.dropId) ||
-          !target.hash.startsWith('#/' + config.dropId)) return false;
-    } catch { return false; }
-    target.hash = '/' + config.dropId + '/checkout';
-    // A hash-only src change is a same-document navigation: it does not
-    // initialize the SDK again. A unique query forces a full iframe reload.
-    target.searchParams.set('_nrCheckout', Date.now() + '-' + Math.random().toString(36).slice(2));
-    // IMPORTANT: Liveto's loader retains the last cart/add for resend until
-    // its dialog emits close. Reloading before that can ADD THE ROW TWICE.
-    // Complete the native dialog close lifecycle first, even when additions
-    // happened with the dialog hidden. Synchronous show+close is not painted;
-    // wait for close handlers to clear the SDK's pending command before reload.
-    // This compatibility dependency is deliberately isolated in this adapter.
-    try {
-      await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => { dialog.removeEventListener('close', closed); reject(Error('Liveto close timeout')); }, 2000);
-        const closed = () => { clearTimeout(timeout); resolve(); };
-        dialog.addEventListener('close', closed, {once:true});
-        try {
-          if (!dialog.open) dialog.showModal();
-          dialog.close();
-        } catch (error) {
-          clearTimeout(timeout); dialog.removeEventListener('close', closed); reject(error);
-        }
-      });
-    } catch { return false; }
-    let ready, failed, timer;
-    const loaded = new Promise((resolve, reject) => {
-      ready = event => {
-        if (event.detail?.container_id === dialog.id && event.detail?.uuid === config.dropId) resolve();
-      };
-      failed = () => reject(Error('Liveto checkout load failed'));
-      document.addEventListener('liveto:ready', ready);
-      frame.addEventListener('error', failed);
-      timer = setTimeout(failed, 15000);
-    });
-    try {
-      // Assign even if src already equals target: Liveto may have navigated
-      // internally since the last opening without updating the src attribute.
-      // Reload keeps Liveto's own session/cart; never re-add existing rows.
-      frame.src = target.href;
-      if (!dialog.open) dialog.showModal();
-      await loaded;
-      return true; // Initialization confirmed, not a cross-origin DOM assertion.
-    } catch (error) {
-      console.warn('Nummirock direct checkout unavailable; using official opening.', error.message);
-      // Restore the SDK's original embed entry before calling the official API.
-      // Its pending open/event command is resent by Liveto after initialization.
-      frame.src = original;
-      return false;
-    } finally {
-      clearTimeout(timer);
-      document.removeEventListener('liveto:ready', ready);
-      frame.removeEventListener('error', failed);
-    }
+    const target = testedUrl(config);
+    if (!dialog || !frame || !target || frame.dataset.nrCheckoutBuild !== target.pathname) return false;
+    const current = new URL(frame.getAttribute('src'), location.href);
+    if (current.origin !== target.origin || current.pathname !== target.pathname) return false;
+    // Same native document; change only its hash route. Preserve its cart,
+    // customer form, payment-method selection and SDK metadata in memory.
+    // Never close/reopen or reload it to navigate; never replay cart/add.
+    // A unique FRAGMENT query guarantees a same-document navigation even
+    // when checkout is already open. Reassigning an identical full src could
+    // reload the document. Never put this nonce in the document query string.
+    current.hash = '/' + config.dropId + '/checkout?_nrView=' + (++viewSequence);
+    frame.src = current.href;
+    if (!dialog.open) dialog.showModal();
+    return true;
   }
-  function open(config) {
-    if (!config?.directCheckoutEnabled) return Promise.resolve(false);
-    if (opening) return opening;
-    opening = attempt(config).finally(() => { opening = null; });
-    return opening;
-  }
-  return { open };
+  return { prepare, open };
 })();

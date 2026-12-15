@@ -102,7 +102,7 @@ async function refresh(slug){if(states[slug]?.loading)return;const previous=stat
 function showDialog(id){returnFocus=document.activeElement;$('#'+id).showModal();}
 function closeDialog(id){$('#'+id).close();}
 function route(kind){if(kind==='tickets'){launchShop('event');return;}if(kind==='merch'){launchShop('merch');return;}pendingRoute=kind;$('#route-title').textContent=kind==='sauna'?'Saunavaraukset eivät vielä ole avoinna':'Oheistuotekauppa odottaa käyttöönottoa';$('#route-copy').textContent=kind==='sauna'?'Saunavuoroja ei vielä ole kytketty tähän Liveto-kauppaan. Varauskalenteria ei siksi voida näyttää. Voit tarkastella nykyistä oikeaa Liveto-kauppaa, jossa on tällä hetkellä vain festariliput.':'Tuotteet näkyvät Liveton julkisessa tuoteluettelossa, mutta oheistuotteet eivät vielä ole käytössä tässä V2-kaupassa. Nykyinen kauppa avautuu siksi lippunäkymään. Tuotteiden ostopolku voidaan tarkistaa, kun oheistuotteet on otettu käyttöön.';showDialog('route-notice');}
-function loadShop(){if(typeof window.LIVETO_JS_API==='function')return Promise.resolve();if(shopPromise)return shopPromise;shopPromise=new Promise((resolve,reject)=>{let script,timeout;const cleanup=()=>clearTimeout(timeout);document.addEventListener('liveto:ready',()=>{shopReady=true;},{once:true});script=document.createElement('script');script.dataset.livetoLoader='true';script.src='https://api.liveto.io/api/v1/drop/'+(window.NummirockLivetoConfig?.dropId||'b5eb84b4-a09c-4192-a9ae-0d8dbf535ae0')+'.js';script.async=true;script.onload=()=>{cleanup();if(typeof window.LIVETO_JS_API==='function')resolve();else{shopPromise=null;reject(Error('Liveton avauskomento puuttuu'));}};script.onerror=()=>{cleanup();script.remove();shopPromise=null;reject(Error('Liveton lataus epäonnistui'));};timeout=setTimeout(()=>{shopPromise=null;reject(Error('Liveton lataus aikakatkaistiin'));},12000);document.body.append(script);});return shopPromise;}
+function loadShop(){window.NummirockDirectCheckout?.prepare(window.NummirockLivetoConfig);if(typeof window.LIVETO_JS_API==='function')return Promise.resolve();if(shopPromise)return shopPromise;shopPromise=new Promise((resolve,reject)=>{let script,timeout;const cleanup=()=>clearTimeout(timeout);document.addEventListener('liveto:ready',()=>{shopReady=true;},{once:true});script=document.createElement('script');script.dataset.livetoLoader='true';script.src='https://api.liveto.io/api/v1/drop/'+(window.NummirockLivetoConfig?.dropId||'b5eb84b4-a09c-4192-a9ae-0d8dbf535ae0')+'.js';script.async=true;script.onload=()=>{cleanup();if(typeof window.LIVETO_JS_API==='function')resolve();else{shopPromise=null;reject(Error('Liveton avauskomento puuttuu'));}};script.onerror=()=>{cleanup();script.remove();shopPromise=null;reject(Error('Liveton lataus epäonnistui'));};timeout=setTimeout(()=>{shopPromise=null;reject(Error('Liveton lataus aikakatkaistiin'));},12000);document.body.append(script);});return shopPromise;}
 async function launchShop(kind){lastShop=kind;const status=$('#shop-status');status.hidden=false;status.textContent='Avataan oikeaa Liveto-kauppaa…';try{await ensureCartReady();if(typeof window.LIVETO_JS_API!=='function')throw Error('Avauskomento puuttuu');if(kind==='merch')window.LIVETO_JS_API('open/event',{event:slugMerch,view:'merchandise'});else if(kind==='event')window.LIVETO_JS_API('open/event',{event:slugTicket,view:'tickets'});else if(kind==='default')window.LIVETO_JS_API('open');else window.LIVETO_JS_API('open/tickets');renderCartPanel();status.hidden=true;}catch(error){status.hidden=true;showDialog('liveto-error');}}
 document.addEventListener('click',event=>{const target=event.target;const add=target.closest('[data-cart-add]');if(add){submitMerch(add.dataset.cartAdd);return;}const close=target.closest('[data-close]');if(close)closeDialog(close.dataset.close);const img=target.closest('[data-image]');if(img){$('#large-image').src=img.dataset.image;$('#large-image').alt=img.querySelector('img')?.alt||'';showDialog('image-modal');}const select=target.closest('[data-select]');if(select){const p=products.find(p=>p.id===select.dataset.select);if(p)route(p.kind==='ticket'?'tickets':'merch');}const open=target.closest('[data-open]');if(open)route(open.dataset.open);const retry=target.closest('[data-retry]');if(retry)refresh(retry.dataset.retry);});
 document.addEventListener('change',event=>{
@@ -170,9 +170,9 @@ function renderCartPanel(){
  const state=liveCart.getState(),panel=$('#cart-notice');if(!panel)return;
  // The cart panel is the only floating entry point; no leftover button after clearing.
  $('#reopen-shop').hidden=true;
- const hasItems=state.order?.orderlines.some(row=>row.quantity>0);
+ const hasItems=state.active===true;
  const cartNotice=state.noticeScope==='product'?'':state.notice;
- panel.hidden=!hasItems&&!cartNotice&&!state.busy;
+ panel.hidden=!hasItems;
  if(panel.hidden)return;
  const notice=panel.querySelector('[data-cart-notice]'),timer=panel.querySelector('[data-cart-timer]'),expires=Date.parse(state.order?.expiration_time);
  let message=state.kind==='adding'?'':cartNotice||'';
@@ -193,9 +193,14 @@ function renderCartPanel(){
 async function openCartDestination(){
  const fallbackKind=['shop','valco'].includes(document.body.dataset.page)?'merch':'event';
  try{
+  // Recheck the server before opening. A cancelled/pending/empty/expired
+  // historical order must not open the event list through this cart button.
+  await liveCart.read();
+  if(!liveCart.getState().active)return;
   await ensureCartReady();
-  if(window.NummirockLivetoConfig?.directCheckoutEnabled&&window.NummirockDirectCheckout){
-   if(await window.NummirockDirectCheckout.open(window.NummirockLivetoConfig))return;
+  if(window.NummirockLivetoConfig?.directCheckoutEnabled){
+   if(await window.NummirockDirectCheckout?.open(window.NummirockLivetoConfig))return;
+   throw Error('Checkout adapter unavailable'); // No silent event-list fallback.
   }
   await launchShop(fallbackKind);
  }catch{showDialog('liveto-error');}

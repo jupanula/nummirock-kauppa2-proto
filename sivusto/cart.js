@@ -3,11 +3,14 @@
 window.NummirockCart=(()=>{
  const ORIGIN='https://cdnpub.liveto.io',API='https://api.liveto.io/api/v1',KEY='nr-liveto-cart-uuid';
  const subscribers=new Set();
- let ensureReady,openShop,pending=null,reading=null,order=null,uuid=null,notice='',kind='idle',noticeScope='cart';
+ let ensureReady,openShop,pending=null,reading=null,order=null,uuid=null,notice='',kind='idle',noticeScope='cart',verified=false;
  const emit=()=>{const state=getState();subscribers.forEach(fn=>fn(state));};
- const getState=()=>({busy:!!pending,uncertain:!!pending?.uncertain,order,notice,kind,noticeScope});
+ // A historical order with rows is NOT necessarily an editable, reserved cart.
+ // Pending payments, ended orders, missing/elapsed expiry and unverified reads
+ // must never expose the floating checkout button.
+ const getState=()=>({busy:!!pending,uncertain:!!pending?.uncertain,order,notice,kind,noticeScope,active:verified&&order?.status==='basket'&&order.orderlines.some(r=>r.quantity>0)&&Number.isFinite(Date.parse(order.expiration_time))&&Date.parse(order.expiration_time)>Date.now()});
  const summarize=o=>o&&typeof o.uuid==='string'&&Array.isArray(o.orderlines)?{uuid:o.uuid,status:o.status||'basket',expiration_time:o.expiration_time||null,orderlines:o.orderlines.filter(r=>Number.isInteger(Number(r.product))&&Number.isInteger(Number(r.quantity))).map(r=>({product:Number(r.product),quantity:Number(r.quantity)}))}:null;
- function remember(o){order=o;uuid=o?.uuid||null;try{if(uuid)sessionStorage.setItem(KEY,uuid);else sessionStorage.removeItem(KEY);}catch{} }
+ function remember(o){order=o;uuid=o?.uuid||null;verified=!!o;try{if(uuid)sessionStorage.setItem(KEY,uuid);else sessionStorage.removeItem(KEY);}catch{} }
  function expectedResult(message,request){return message.command==='cart/add'&&Array.isArray(message.products)&&message.products.length===1&&Number(message.products[0].product)===request.product&&Number(message.products[0].quantity)===request.quantity;}
  // Never cancel/reset Liveto's own order here. This only drops our read-only
  // reference after Liveto confirms that the tracked basket has ended.
@@ -55,6 +58,7 @@ window.NummirockCart=(()=>{
  async function read(){
   if(!uuid||reading)return reading;
   const readingUuid=uuid;
+  verified=false;emit();
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   reading=(async()=>{try{
    const response=await fetch(API+'/orders/'+encodeURIComponent(readingUuid)+'/',{credentials:'omit',cache:'no-store',signal:controller.signal});

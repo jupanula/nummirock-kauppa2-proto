@@ -1,3 +1,9 @@
+## Active basket button and same-document checkout — 15 December 2026
+
+The floating button is shown only for a server/SDK-confirmed, nonempty basket with a future expiration time. Pending payments, empty/ended orders, missing/elapsed expiry and failed verification do not expose it. Clicking rechecks the order. The enabled checkout adapter never silently falls back to event selection.
+
+The optional adapter pins Liveto's tested public embed build `4c535f6` at iframe creation and subsequently changes only the hash route, preserving its native in-memory cart. No reload, close/reopen cycle or cart replay is used for checkout navigation. A unique query inside the fragment avoids reassigning an identical document URL. All build/route knowledge stays in direct-checkout.js and liveto-config.js. Setting directCheckoutEnabled=false uses the normal Liveto @master loader/event opening; review the pinned build when adopting Liveto updates. No secrets or native customer/order state is copied into config. Asset version 20261215-7.
+
 ## Recovery after a cancelled checkout — 15 December 2026
 
 The host no longer blocks cart/add because its previously tracked order is pending or ended. Liveto's SDK/backend remains authoritative; no native order is reset or cancelled by the host. Ended read-only references are forgotten, a different order UUID starts a fresh quantity baseline, and late reads of a previous order cannot replace the new basket. Confirmed basket removal also clears old product-level feedback. No uncertain addition is retried automatically. Cart/app asset version: 20261215-6.

@@ -19,9 +19,15 @@ window.NummirockLivetoConfig = {
   // direct-checkout.js:ää ja app.js:ää. Älä kopioi kytkintä sectioneihin.
   // Tämä on julkinen kauppatunniste; älä lisää tähän salaisia avaimia.
   // ================================================================
-  // TILA 15.12.2026: PÄÄLLÄ käyttäjän omaa prototyyppitestiä varten.
-  // Tunnettu havainto: sivunvaihdon jälkeen avaus voi palata lippunäkymään.
-  // Aiemman version tuplalisäyshavainto ja testien rajat on kirjattu READMEhen.
-  // Palauta false tarvittaessa; tätä kokeilua ei ole hyväksytty tuotantoon.
-  directCheckoutEnabled: true
+  // Käyttöönotettu 15.12.2026: vain aktiivinen, palvelimelta vahvistettu kori
+  // näyttää kassapainikkeen. Adapteri vaihtaa saman upotuksen hash-näkymää.
+  // Ei upotuksen uudelleenlatausta tai tuotteiden uudelleenlisäystä.
+  directCheckoutEnabled: true,
+
+  // TESTATTU LIVETO-VERSIO SUORALLE KASSASIIRTYMÄLLE.
+  // Pin lukitaan ennen upotuksen alustusta. Näin @master-uudelleenohjaus
+  // ei tee uutta dokumenttilatausta kassaa avattaessa. Tämä pin koskee
+  // vain true-tilaa; false käyttää Liveton normaalia @master-upotusta.
+  // Liveto-päivityksen yhteydessä testaa uusi versio tai poista kytkin.
+  checkoutEmbedUrl: 'https://cdnpub.liveto.io/js/mfe/dropEmbed/4c535f6/index.html'
 };
