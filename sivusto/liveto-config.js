@@ -19,5 +19,8 @@ window.NummirockLivetoConfig = {
   // direct-checkout.js:ää ja app.js:ää. Älä kopioi kytkintä sectioneihin.
   // Tämä on julkinen kauppatunniste; älä lisää tähän salaisia avaimia.
   // ================================================================
-  directCheckoutEnabled: true
+  // TILA 15.12.2026: POIS KÄYTÖSTÄ. Selaintesti havaitsi lisäyskomennon
+  // toistumisen ja sivunvaihdon jälkeisen paluun lippunäkymään.
+  // Älä aseta true ennen adapterin korjausta ja uutta kokonaistestiä.
+  directCheckoutEnabled: false
 };

@@ -1,3 +1,7 @@
+## Direct checkout status — 15 December 2026
+
+The optional adapter is present but DISABLED (`directCheckoutEnabled: false`). Live testing found duplicate cart additions on reload in the first version; close lifecycle handling prevented that, but opening after a page transition still returned to the ticket view. Keep the official open/event opening until the adapter has been corrected and retested. The architecture below is not a claim that direct checkout is ready for use.
+
 # Current website preview
 
 Open https://jupanula.github.io/nummirock-kauppa2-proto/sivusto/ or serve this directory with a static HTTP server.
