@@ -1,3 +1,7 @@
+## Recovery after a cancelled checkout — 15 December 2026
+
+The host no longer blocks cart/add because its previously tracked order is pending or ended. Liveto's SDK/backend remains authoritative; no native order is reset or cancelled by the host. Ended read-only references are forgotten, a different order UUID starts a fresh quantity baseline, and late reads of a previous order cannot replace the new basket. Confirmed basket removal also clears old product-level feedback. No uncertain addition is retried automatically. Cart/app asset version: 20261215-6.
+
 ## User test enabled — 15 December 2026
 
 At the user's explicit request, `directCheckoutEnabled` is now `true` for their own prototype testing. The earlier runtime findings below remain unresolved; this is not production approval. Set it back to `false` in `liveto-config.js` to restore official opening. HTML config version updated to 20261215-5.

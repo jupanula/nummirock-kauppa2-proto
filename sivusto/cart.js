@@ -9,8 +9,19 @@ window.NummirockCart=(()=>{
  const summarize=o=>o&&typeof o.uuid==='string'&&Array.isArray(o.orderlines)?{uuid:o.uuid,status:o.status||'basket',expiration_time:o.expiration_time||null,orderlines:o.orderlines.filter(r=>Number.isInteger(Number(r.product))&&Number.isInteger(Number(r.quantity))).map(r=>({product:Number(r.product),quantity:Number(r.quantity)}))}:null;
  function remember(o){order=o;uuid=o?.uuid||null;try{if(uuid)sessionStorage.setItem(KEY,uuid);else sessionStorage.removeItem(KEY);}catch{} }
  function expectedResult(message,request){return message.command==='cart/add'&&Array.isArray(message.products)&&message.products.length===1&&Number(message.products[0].product)===request.product&&Number(message.products[0].quantity)===request.quantity;}
+ // Never cancel/reset Liveto's own order here. This only drops our read-only
+ // reference after Liveto confirms that the tracked basket has ended.
+ function forgetTrackedOrder(){
+  remember(null);
+  if(pending?.uncertain){const request=pending;clearTimeout(request.timer);pending=null;kind='error';noticeScope='product';notice='Aiempi kori on päättynyt. Voit tehdä uuden lisäyksen.';request.resolve({kind,notice});}
+  else if(!pending){kind='idle';notice='';noticeScope='cart';}
+ }
  function classify(message,request){
-  const current=summarize(message.order),quantity=current?.orderlines.filter(r=>r.product===request.product).reduce((n,r)=>n+r.quantity,0),before=request.before??0;
+  const current=summarize(message.order),quantity=current?.orderlines.filter(r=>r.product===request.product).reduce((n,r)=>n+r.quantity,0);
+  // Liveto may start a NEW basket after cancellation/payment. Its quantities
+  // must not be compared with the same product in the PREVIOUS order.
+  const changedOrder=current&&request.beforeOrderUuid&&current.uuid!==request.beforeOrderUuid;
+  const before=changedOrder?0:request.before??0;
   const present=quantity>=before+request.quantity;
   if(message.ok===true&&current&&present)return {kind:'success',order:current};
   // Validation can fail after stock has already been reserved; never blindly repeat it.
@@ -43,20 +54,23 @@ window.NummirockCart=(()=>{
  }
  async function read(){
   if(!uuid||reading)return reading;
+  const readingUuid=uuid;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   reading=(async()=>{try{
-   const response=await fetch(API+'/orders/'+encodeURIComponent(uuid)+'/',{credentials:'omit',cache:'no-store',signal:controller.signal});
-   if(response.status===404){remember(null);if(!pending){kind='idle';notice='';}emit();return;}
+   const response=await fetch(API+'/orders/'+encodeURIComponent(readingUuid)+'/',{credentials:'omit',cache:'no-store',signal:controller.signal});
+   if(uuid!==readingUuid)return; // A late read must never overwrite a new cart/add result.
+   if(response.status===404){forgetTrackedOrder();emit();return;}
    if(!response.ok)throw Error('Order read failed');
    const current=summarize(await response.json());if(!current)throw Error('Invalid order');
-   if(current.status==='basket'&&!current.orderlines.some(r=>r.quantity>0)){remember(null);if(!pending){kind='idle';notice='';}emit();return;}
+   if(uuid!==readingUuid)return;
+   if(['cancelled','canceled','expired','failed','paid','billing'].includes(current.status)||(current.status==='basket'&&!current.orderlines.some(r=>r.quantity>0))){forgetTrackedOrder();emit();return;}
    remember(current);
    if(pending?.uncertain){
     const quantity=current.orderlines.filter(r=>r.product===pending.product).reduce((n,r)=>n+r.quantity,0);
     if(pending.before!==null&&quantity>=pending.before+pending.quantity){clearTimeout(pending.timer);const resolve=pending.resolve;pending=null;kind='warning';notice='Lisäys löytyi Liveton korista. Tarkista korin sisältö Livetossa.';resolve({kind,notice});}
    }
    emit();
-  }catch{kind='read-error';noticeScope='cart';notice='Korin ajantasaista tilaa ei saatu tarkistettua. Tarkista kori Livetossa.';emit();}finally{clearTimeout(timer);reading=null;}})();return reading;
+  }catch{if(uuid===readingUuid){kind='read-error';noticeScope='cart';notice='Korin ajantasaista tilaa ei saatu tarkistettua. Tarkista kori Livetossa.';emit();}}finally{clearTimeout(timer);reading=null;}})();return reading;
  }
  async function add({product,quantity}){
   if(pending)return {kind:'busy'};
@@ -65,7 +79,11 @@ window.NummirockCart=(()=>{
   const request={product,quantity,before:order?order.orderlines.filter(r=>r.product===product).reduce((n,r)=>n+r.quantity,0):null,sent:false};
   pending=request;kind='adding';noticeScope='product';notice='Yhdistetään Liveton ostoskoriin…';emit();
   try{await ensureReady();if(uuid)await read();
-   if(order&&order.status!=='basket'){pending=null;kind='error';notice='Aiempi tilaus on maksuvaiheessa tai päättynyt. Avaa Liveto-kauppa ennen uutta lisäystä.';emit();return {kind,notice};}
+   // The host's remembered order may be pending while the native shop has
+   // already cancelled it and cleared its session. Let the official SDK and
+   // backend decide whether this USER-REQUESTED addition is allowed. Never
+   // reset a payment or repeat an uncertain addition automatically.
+   request.beforeOrderUuid=order?.uuid||null;
    request.before=order?order.orderlines.filter(r=>r.product===product).reduce((n,r)=>n+r.quantity,0):null;
    return await new Promise(resolve=>{
     request.resolve=resolve;request.sent=true;
