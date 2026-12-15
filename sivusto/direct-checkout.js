@@ -20,6 +20,25 @@ window.NummirockDirectCheckout = (() => {
           !target.hash.startsWith('#/' + config.dropId)) return false;
     } catch { return false; }
     target.hash = '/' + config.dropId + '/checkout';
+    // IMPORTANT: Liveto's loader retains the last cart/add for resend until
+    // its dialog emits close. Reloading before that can ADD THE ROW TWICE.
+    // Complete the native dialog close lifecycle first, even when additions
+    // happened with the dialog hidden. Synchronous show+close is not painted;
+    // wait for close handlers to clear the SDK's pending command before reload.
+    // This compatibility dependency is deliberately isolated in this adapter.
+    try {
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => { dialog.removeEventListener('close', closed); reject(Error('Liveto close timeout')); }, 2000);
+        const closed = () => { clearTimeout(timeout); resolve(); };
+        dialog.addEventListener('close', closed, {once:true});
+        try {
+          if (!dialog.open) dialog.showModal();
+          dialog.close();
+        } catch (error) {
+          clearTimeout(timeout); dialog.removeEventListener('close', closed); reject(error);
+        }
+      });
+    } catch { return false; }
     let ready, failed, timer;
     const loaded = new Promise((resolve, reject) => {
       ready = event => {
