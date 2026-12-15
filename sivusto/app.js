@@ -191,6 +191,7 @@ function renderCartPanel(){
 // Only the floating cart button uses this optional adapter. Regular product/event
 // links continue to use the official SDK. See directCheckoutEnabled in liveto-config.js.
 async function openCartDestination(){
+ lastShop='cart';
  const fallbackKind=['shop','valco'].includes(document.body.dataset.page)?'merch':'event';
  try{
   // Recheck the server before opening. A cancelled/pending/empty/expired
@@ -215,6 +216,6 @@ liveCart.subscribe(state=>{
  products.filter(p=>p.options).forEach(p=>updateMerchChoice(p.id));renderCartPanel();
 });
 setInterval(renderCartPanel,1000);
-$('#open-current-liveto').onclick=()=>{closeDialog('route-notice');launchShop(pendingRoute==='sauna'?'tickets':'merch');};$('#retry-shop').onclick=()=>{closeDialog('liveto-error');launchShop(lastShop);};$('#reopen-shop').onclick=()=>launchShop(lastShop);$('#debug-toggle').onchange=e=>{diagnostics=e.target.checked;renderDiagnostics();};document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close();});d.addEventListener('close',()=>returnFocus?.focus());});
+$('#open-current-liveto').onclick=()=>{closeDialog('route-notice');launchShop(pendingRoute==='sauna'?'tickets':'merch');};$('#retry-shop').onclick=()=>{closeDialog('liveto-error');return lastShop==='cart'?openCartDestination():launchShop(lastShop);};$('#reopen-shop').onclick=()=>launchShop(lastShop);$('#debug-toggle').onchange=e=>{diagnostics=e.target.checked;renderDiagnostics();};document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close();});d.addEventListener('close',()=>returnFocus?.focus());});
 async function init(){try{const response=await fetch('catalog.json');if(!response.ok)throw Error('Fallback puuttuu');const snapshot=await response.json();snapshotDate=snapshot.snapshotDate||snapshotDate;for(const [slug,rows]of Object.entries(snapshot.events)){if(!validRows(rows))throw Error('Virheellinen tallenne');records[slug]=rows;states[slug]={live:false,loading:false,label:'Tallennetut tuotetiedot '+snapshotDate+'.',at:snapshotDate+'T00:00:00Z'};try{const cached=JSON.parse(localStorage.getItem('nr-proto-catalog-v2:'+slug));if(cached&&validRows(cached.rows)&&Number.isFinite(Date.parse(cached.at))&&Date.parse(cached.at)>=Date.parse(states[slug].at)){records[slug]=cached.rows;states[slug].at=cached.at;states[slug].label='Tallennetut tuotetiedot '+new Date(cached.at).toLocaleDateString('fi-FI')+'.';}}catch{}}render();relevant.forEach(refresh);}catch(error){$('#load-error').hidden=false;}}
 init();

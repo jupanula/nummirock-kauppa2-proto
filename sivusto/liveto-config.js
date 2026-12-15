@@ -7,13 +7,14 @@ window.NummirockLivetoConfig = {
   // POISTA KÄYTÖSTÄ: vaihda alla true -> false ja julkaise tämä tiedosto.
   // Tällöin Jatka ostoskoriin käyttää vain Liveton virallista open/event-
   // komentoa. Tuotelistauksiin, koriinlisäykseen tai CMS-sectioneihin
-  // ei tarvitse koskea. Myös direct-checkout.js:n voi jättää lataamatta.
+  // ei tarvitse koskea. Jos jätät direct-checkout.js:n lataamatta,
+  // aseta myös tämä kytkin false.
   //
   // true käyttää Liveton SISÄISTÄ /checkout-reittiä. Tämä EI ole Liveton
   // dokumentoitu API-sopimus ja saattaa muuttua Liveton päivityksissä.
-  // Jos kassa ei enää avaudu oikein, aseta heti false. Latausvirheeseen
-  // on varatapa, mutta muuttunutta sisäistä näkymää ei aina voi havaita
-  // automaattisesti eri alkuperässä olevan iframen ulkopuolelta.
+  // Jos kassa ei enää avaudu oikein, aseta heti false. True-tilan avausvirhe
+  // näyttää virheilmoituksen, ei tapahtumavalintaa. Sisäisen näkymän
+  // muutosta ei aina voi havaita cross-origin-kehyksen ulkopuolelta.
   //
   // CMS: lataa tämä yhteinen asetustiedosto kerran sivupohjassa ennen
   // direct-checkout.js:ää ja app.js:ää. Älä kopioi kytkintä sectioneihin.
