@@ -9,3 +9,12 @@ IMPORTANT: purchase actions open the original Liveto production shop. Cart addit
 Product data refreshes from the public Liveto product API. A dated saved response is used when the API cannot be reached. Individual hoodie size availability and sauna bookings are not invented. Unconfigured purchase routes are explained in the preview.
 
 The benefit logos are original image assets displayed in greyscale. Public image source URLs are listed in asset-sources.json. No private credentials are required.
+
+
+## Optional direct checkout (15 December 2026)
+
+Search `directCheckoutEnabled` in `sivusto/liveto-config.js`. Set it to `false` and republish to restore the official `open/event` opening for the floating cart button. No edits to products, cart logic or HTML sections are needed. Omitting `direct-checkout.js` also selects the official opening.
+
+When enabled, `direct-checkout.js` uses Liveto's internal iframe checkout route, not a documented SDK command. Initialization/load failures fall back to the official event view; changes that still initialize but show another view cannot always be detected across origins. Test after Liveto updates and disable if necessary. No cart rows are added by navigation.
+
+CMS migration: load config, optional adapter, cart bridge and app once in the shared template (in that order). Sections contain only markup/data, never copies of the adapter or switch. Theme colors remain in theme.css. Production must separately approve this optional adapter; this prototype does not modify nummirock.fi.
