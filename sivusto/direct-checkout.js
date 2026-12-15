@@ -20,6 +20,9 @@ window.NummirockDirectCheckout = (() => {
           !target.hash.startsWith('#/' + config.dropId)) return false;
     } catch { return false; }
     target.hash = '/' + config.dropId + '/checkout';
+    // A hash-only src change is a same-document navigation: it does not
+    // initialize the SDK again. A unique query forces a full iframe reload.
+    target.searchParams.set('_nrCheckout', Date.now() + '-' + Math.random().toString(36).slice(2));
     // IMPORTANT: Liveto's loader retains the last cart/add for resend until
     // its dialog emits close. Reloading before that can ADD THE ROW TWICE.
     // Complete the native dialog close lifecycle first, even when additions
