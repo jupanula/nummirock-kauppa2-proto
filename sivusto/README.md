@@ -1,6 +1,10 @@
+## User test enabled — 15 December 2026
+
+At the user's explicit request, `directCheckoutEnabled` is now `true` for their own prototype testing. The earlier runtime findings below remain unresolved; this is not production approval. Set it back to `false` in `liveto-config.js` to restore official opening. HTML config version updated to 20261215-5.
+
 ## Direct checkout status — 15 December 2026
 
-The optional adapter is present but DISABLED (`directCheckoutEnabled: false`). Live testing found duplicate cart additions on reload in the first version; close lifecycle handling prevented that, but opening after a page transition still returned to the ticket view. Keep the official open/event opening until the adapter has been corrected and retested. The architecture below is not a claim that direct checkout is ready for use.
+Earlier test outcome (before the user enabled their own test): the adapter was disabled. Live testing found duplicate cart additions on reload in the first version; close lifecycle handling prevented that, but opening after a page transition still returned to the ticket view. Keep the official open/event opening until the adapter has been corrected and retested. The architecture below is not a claim that direct checkout is ready for use.
 
 # Current website preview
 
