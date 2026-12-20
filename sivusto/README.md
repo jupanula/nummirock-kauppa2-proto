@@ -1,3 +1,15 @@
+## Valco landing-page product IDs and availability checks - 20 December 2026
+
+Valco buttons now resolve the public **sellable variant IDs** from `featuredProductIds` in `liveto-config.js`:
+- `valcoHeadphones: 81091` (current TESTI headphones; category 51138).
+- `valcoSpeaker: 81092` (current TESTI Bluetooth speaker; category 51139).
+
+These products belong to **Nummirock Shop**. No separate Valco category/event is required. The same mapping drives the landing-page controls and the Shop links to their details. Prices, limits and availability come from the API, not this mapping. Missing IDs disable purchasing rather than falling back to name matching. Variant matching also works if a product later belongs to a subcategory/group.
+
+**When deleting/recreating test products or switching to production, update both IDs in this one configuration, bump its cache version in page templates, republish and retest both Valco additions.** CMS landing sections use stable keys `data-valco-product="valcoHeadphones"` and `"valcoSpeaker"`; keep the ID mapping in the shared configuration, not duplicated in sections.
+
+Local functional checks cover ID/quantity selection, renamed/regrouped products, missing IDs, sold-out state, exact sales deadline and API removal after expiry. Real-backend test results and cleanup are recorded in the project evidence; fixture tests must not be described as real Liveto schedule tests.
+
 ## Active basket button and same-document checkout — 15 December 2026
 
 The floating button is shown only for a server/SDK-confirmed, nonempty basket with a future expiration time. Pending payments, empty/ended orders, missing/elapsed expiry and failed verification do not expose it. Clicking rechecks the order. The enabled checkout adapter never silently falls back to event selection.
