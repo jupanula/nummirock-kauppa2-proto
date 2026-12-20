@@ -1,5 +1,12 @@
 'use strict';
 window.NummirockLivetoConfig = {
+  // VALCO-TUOTTEIDEN ID:T - myytävän variantin variants[].id, EI tuotekategoria.
+  // Nämä ovat Nummirock Shopin TESTI-tuotteita; omaa Valco-kategoriaa ei tarvita.
+  // Kun testituote korvataan tai luodaan uudelleen, päivitä vastaava ID TÄSSÄ
+  // ja julkaise asetustiedosto. Valco-sivu ja Shopin lisatietolinkit käyttävät
+  // samaa määritystä. Puuttuvaa ID:ta ei korvata nimihakuun perustuvalla arvauksella.
+  featuredProductIds: { valcoHeadphones: 81091, valcoSpeaker: 81092 },
+
   dropId: 'b5eb84b4-a09c-4192-a9ae-0d8dbf535ae0',
 
   // ================================================================
