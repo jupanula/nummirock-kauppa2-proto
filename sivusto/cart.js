@@ -44,7 +44,7 @@ window.NummirockCart=(()=>{
    return limit?`Tätä tuotetta voi olla korissa enintään ${Number(limit[1]||limit[2])} kpl.`:'Tuotteen enimmäismäärä ylittyy. Valitse pienempi määrä.';
   }
   if(/min.*(quant|amount|count)|(quant|amount|count).*min/i.test(type))return 'Tuotteen vähimmäismäärä ei täyty. Valitse suurempi määrä.';
-  if(/sold[ _-]?out/i.test(detail))return 'Tuote on loppunut tai varattu muiden ostoskoreihin. Tarkista saatavuus myöhemmin.';
+  if(/sold[ _-]?out|has\s+0\s+(?:tickets|products|items)\s+in\s+stock/i.test(detail))return 'Tuote on loppunut tai varattu muiden ostoskoreihin. Tarkista saatavuus myöhemmin.';
   if(/stock|not[ _-]?enough|insufficient/i.test(detail))return 'Tuotetta ei ole saatavilla valitsemaasi määrää. Valitse pienempi määrä.';
   if(/not[ _-]?available|unavailable|ei ole saatavilla/i.test(detail))return 'Tuote ei ole tällä hetkellä myynnissä tai saatavilla.';
   if(/postitusmaksu|postage|shipping|delivery[ _-]?fee/i.test(detail))return 'Tilauksesta puuttuu vaadittu postitusmaksu.';
