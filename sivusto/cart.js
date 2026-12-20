@@ -115,7 +115,7 @@ window.NummirockCart=(()=>{
   window.addEventListener('message',receive);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)read();});window.addEventListener('pageshow',()=>read());
   document.addEventListener('click',e=>{if(e.target.closest('[data-cart-open]'))openShop();});
-  const observer=new MutationObserver(()=>{const dialog=document.querySelector('#liveto-embed-container');if(dialog&&!dialog.dataset.nrCartObserver){dialog.dataset.nrCartObserver='true';dialog.addEventListener('close',()=>read());}});observer.observe(document.body,{childList:true});
+  const observer=new MutationObserver(()=>{const dialog=document.querySelector('#liveto-embed-container');if(dialog&&!dialog.dataset.nrCartObserver){dialog.dataset.nrCartObserver='true';dialog.addEventListener('close',async()=>{const focused=document.activeElement;await read();options.onClose?.(focused);});}});observer.observe(document.body,{childList:true});
   read();
  }
  return {init,add,read,getState,subscribe(fn){subscribers.add(fn);fn(getState());},classify};
