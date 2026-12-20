@@ -131,7 +131,9 @@ async function fetchCatalogue(slug,quiet){
  states[slug]={...states[slug],loading:true,live:quiet&&states[slug]?.live===true,label:quiet?previous:(previous?previous+' · ':'')+'Päivitetään Livetosta…'};renderStatus();
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000),slow=setTimeout(()=>{if(!quiet){states[slug].label='Liveton tuotehaku on hidas. Näytetään aiemmin tallennetut tiedot.';renderStatus();}},5000),start=Date.now();
  try{
-  const response=await fetch('https://api.liveto.io/api/v1/events/'+slug+'/products/',{signal:controller.signal,credentials:'omit',cache:'no-store'});
+  // no-store alone did not bypass an observed intermediate cached response.
+  // Public timestamp only: no cart/session/customer data in the query.
+  const response=await fetch('https://api.liveto.io/api/v1/events/'+slug+'/products/?nr_read='+Date.now(),{signal:controller.signal,credentials:'omit',cache:'no-store'});
   if(!response.ok)throw Error('HTTP '+response.status);
   const rows=await response.json();if(!validRows(rows))throw Error('Odottamaton tuotevastaus');
   records[slug]=rows;const at=new Date().toISOString();states[slug]={live:true,loading:false,at,ms:Date.now()-start,label:'Tuotetiedot päivitetty Livetosta.'};
