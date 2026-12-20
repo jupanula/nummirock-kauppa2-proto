@@ -33,12 +33,26 @@ window.NummirockCart=(()=>{
   const unchanged=current&&request.before!==null&&quantity===request.before;
   return {kind:rejection||(message.ok===false&&message.error?.type&&unchanged)?'error':'uncertain',order:current};
  }
+ // Liveto's raw error.message may be English (or contain product names).
+ // Use it only to classify a known case. Never print it in the host UI.
+ // Unknown/future API errors keep a Finnish fallback; raw details stay in console.
  function errorNotice(error,fallback){
   const type=String(error?.type||''),message=typeof error?.message==='string'?error.message.trim():'';
-  if(/max.*(quant|amount|count)|(quant|amount|count).*max/i.test(type))return message?'Enimmäismäärä ylittyy. '+message:'Tuotteen enimmäismäärä ylittyy. Valitse pienempi määrä.';
-  if(/min.*(quant|amount|count)|(quant|amount|count).*min/i.test(type))return message?'Vähimmäismäärä ei täyty. '+message:'Valitse tuotteen vähimmäismäärän mukainen määrä.';
-  if(/sold.?out|out.?of.?stock|not.?enough|unavailable/i.test(type))return message?'Tuotetta ei ole saatavilla valitsemaasi määrää. '+message:'Tuotetta ei ole saatavilla valitsemaasi määrää. Valitse pienempi määrä.';
-  return message||fallback;
+  const detail=type+' '+message;
+  if(/max.*(quant|amount|count)|(quant|amount|count).*max/i.test(type)){
+   const limit=message.match(/enintään\s+(\d+)|(?:maximum|max(?:imum)?\s+(?:of|quantity)?)\D{0,12}(\d+)/i);
+   return limit?`Tätä tuotetta voi olla korissa enintään ${Number(limit[1]||limit[2])} kpl.`:'Tuotteen enimmäismäärä ylittyy. Valitse pienempi määrä.';
+  }
+  if(/min.*(quant|amount|count)|(quant|amount|count).*min/i.test(type))return 'Tuotteen vähimmäismäärä ei täyty. Valitse suurempi määrä.';
+  if(/sold[ _-]?out/i.test(detail))return 'Tuote on loppunut tai varattu muiden ostoskoreihin. Tarkista saatavuus myöhemmin.';
+  if(/stock|not[ _-]?enough|insufficient/i.test(detail))return 'Tuotetta ei ole saatavilla valitsemaasi määrää. Valitse pienempi määrä.';
+  if(/not[ _-]?available|unavailable|ei ole saatavilla/i.test(detail))return 'Tuote ei ole tällä hetkellä myynnissä tai saatavilla.';
+  if(/postitusmaksu|postage|shipping|delivery[ _-]?fee/i.test(detail))return 'Tilauksesta puuttuu vaadittu postitusmaksu.';
+  if(/rule|required[ _-]?products|mandatory[ _-]?products/i.test(type))return 'Tilauksesta puuttuu pakollinen tuote tai valinta. Tarkista tilaus Liveton kaupassa.';
+  if(/invalid_product|no_products/i.test(type))return 'Tuotetta ei voi lisätä koriin. Tarkista päivitetty tuotevalikoima.';
+  if(/invalid_quantity/i.test(type))return 'Kappalemäärä ei kelpaa. Valitse määrä uudelleen.';
+  if(/(?:order|basket|cart).*(?:expired|ended|closed|cancelled|paid|invalid)/i.test(type))return 'Aiempi kori ei ole enää käytettävissä. Tarkista tilaus Liveton kaupassa.';
+  return fallback;
  }
  function receive(event){
   const frame=document.querySelector('#liveto-embed-container iframe');
