@@ -1,3 +1,11 @@
+## Finnish host feedback and event-driven availability - 20 December 2026
+
+Raw Liveto `error.message` is never printed in the Nummirock UI. Known stock, availability, quantity-limit, rule/postage and invalid/ended-cart errors map to Finnish messages. Unknown API errors use a Finnish fallback, preserving uncertainty when addition cannot be confirmed. Raw diagnostics stay in the developer console; Liveto's own iframe remains Liveto's responsibility.
+
+Availability refreshes after an addition or rejection, after a confirmed native cart change/clear, when the tracked basket expires, and when returning to or interacting with a page whose catalogue is at least 60 seconds old. A stale addition preflight resolves the selected ID again; a changed variant, price or quantity limit requires the buyer to review the choice instead of silently substituting it. Known sales start/end times use one-shot timers: the UI re-evaluates the time first and then fetches the current catalogue. Hidden tabs defer background reads until visible. Parallel triggers share one in-flight request per event. There is no recurring product polling and no automated cart mutation/retry/hold extension.
+
+Other buyers' stock changes are discovered on the next such read or add response; this is not a pushed realtime stock feed. A failed refresh disables additions rather than treating cached availability as current.
+
 ## Valco landing-page product IDs and availability checks - 20 December 2026
 
 Valco buttons now resolve the public **sellable variant IDs** from `featuredProductIds` in `liveto-config.js`:
