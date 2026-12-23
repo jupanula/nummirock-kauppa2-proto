@@ -33,8 +33,9 @@ main :is(button,select,a,[tabindex]){scroll-margin-block:20px}
 .list-item{min-width:0;display:flex;flex-direction:column;gap:16px}
 .list-item__body{min-width:0;display:flex;flex:1;flex-direction:column;gap:14px}
 .list-item__header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0}
-/* Nummirock has a small cap height: 40px visually matches the 26px price. */
-.list-item__header h3{min-width:0;overflow-wrap:anywhere;font:bold 40px/.85 var(--head);text-transform:uppercase;margin:0}
+/* Nummirock has a small cap height: 40px visually matches the 26px price.
+   Brand guide p.8, subheader 2: 48pt type / 29pt leading => 40px / 24.167px. */
+.list-item__header h3{min-width:0;overflow-wrap:anywhere;hyphens:auto;font:bold 40px/.604166667 var(--head);text-transform:uppercase;margin:0}
 .list-item__header .price{flex-shrink:0;text-align:right;font:bold 26px/1.2 var(--body);margin:0}
 .list-item__description{margin:0;color:var(--nr-text-soft)}
 .list-item__action{margin-top:auto;min-width:0}
@@ -46,7 +47,19 @@ main :is(button,select,a,[tabindex]){scroll-margin-block:20px}
 .product-list[data-list-layout="rows"]>.list-item{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:25px 0;border-top:1px solid var(--nr-border)}
 .product-list[data-list-layout="rows"]>.list-item:has(.list-item__image){grid-template-columns:minmax(120px,180px) minmax(0,1fr)}
 .product-list[data-list-layout="rows"] .list-item__image{align-self:start}
-.product-list[data-list-layout="rows"] .list-item__action{width:min(100%,360px);align-self:flex-end}
+.product-list[data-list-layout="rows"] .list-item__action{width:min(100%,520px);align-self:flex-end}
+.product-list[data-list-layout="rows"] .list-item__action:has(.option-label[hidden]){width:min(100%,340px)}
+/* Shared controls stay in DOM/tab order: option, quantity, then add. */
+.product-list[data-list-layout="rows"] .merch-selection{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;align-items:end;gap:12px}
+.product-list[data-list-layout="rows"] .merch-dropdowns{display:contents}
+.product-list[data-list-layout="rows"] .option-label{grid-column:1}
+.product-list[data-list-layout="rows"] .quantity-label{grid-column:2}
+.product-list[data-list-layout="rows"] .merch-add{grid-column:3}
+.product-list[data-list-layout="rows"] .merch-selection:has(.option-label[hidden]){grid-template-columns:110px minmax(0,1fr)}
+.product-list[data-list-layout="rows"] .merch-selection:has(.option-label[hidden]) .quantity-label{grid-column:1}
+.product-list[data-list-layout="rows"] .merch-selection:has(.option-label[hidden]) .merch-add{grid-column:2}
+.product-list[data-list-layout="rows"] .add-feedback,.product-list[data-list-layout="rows"] .merch-selection>.fine{grid-column:1/-1}
+@media(max-width:420px){.product-list[data-list-layout="rows"] .merch-selection{grid-template-columns:minmax(0,1fr) 76px minmax(92px,auto);gap:8px}.product-list[data-list-layout="rows"] .merch-selection:has(.option-label[hidden]){grid-template-columns:76px minmax(0,1fr)}.product-list[data-list-layout="rows"] select{padding-left:10px;padding-right:28px}.product-list[data-list-layout="rows"] .merch-dropdowns label::after{right:12px;width:7px;height:7px}.product-list[data-list-layout="rows"] .merch-add{padding:10px 8px;font-size:18px;white-space:normal}}
 @media(max-width:768px){.product-list[data-list-layout="columns"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}.product-list[data-list-layout="rows"]>.list-item:has(.list-item__image){grid-template-columns:140px minmax(0,1fr);gap:20px}}
-@media(max-width:600px){.product-list[data-list-layout="rows"]>.list-item:has(.list-item__image){grid-template-columns:minmax(0,1fr)}.product-list[data-list-layout="rows"] .list-item__image{width:min(100%,320px);justify-self:center}.product-list[data-list-layout="rows"] .list-item__action{width:100%}}
+@media(max-width:600px){.product-list[data-list-layout="rows"]>.list-item:has(.list-item__image){grid-template-columns:minmax(0,1fr)}.product-list[data-list-layout="rows"] .list-item__image{width:min(100%,320px);justify-self:center}.product-list[data-list-layout="rows"] .list-item__action,.product-list[data-list-layout="rows"] .list-item__action:has(.option-label[hidden]){width:100%}}
 @media(max-width:620px){.product-list[data-list-layout="columns"]{grid-template-columns:minmax(0,1fr)}}
