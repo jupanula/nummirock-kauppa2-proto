@@ -13,6 +13,12 @@
   --nr-surface: #222;
   --nr-text-soft: #ddd;
   --nr-navigation-background: #000e;
+  /* Production navigation / new commerce view controls share these states. */
+  --nr-navigation-item-background: var(--nr-background);
+  --nr-navigation-item-text: var(--nr-text);
+  --nr-navigation-item-border: var(--nr-text);
+  --nr-navigation-selected-background: var(--nr-text);
+  --nr-navigation-selected-text: var(--nr-background);
   --nr-on-accent: #142014;
   --nr-accent-hover: #d0e4a6;
   --nr-surface-quiet: #292929;

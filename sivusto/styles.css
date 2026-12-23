@@ -68,6 +68,18 @@ main :is(button,select,a,[tabindex]){scroll-margin-block:20px}
 /* Temporary prototype controls: colours inherit the shared yearly theme. */
 .list-layout-controls{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 .list-layout-controls+.product-list{margin-top:16px}
-.list-layout-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:9px;border:1px solid var(--nr-border);border-radius:8px;background:var(--nr-surface);color:var(--nr-text)}
-.list-layout-button[aria-pressed="true"]{background:var(--nr-accent);color:var(--nr-on-accent);border-color:var(--nr-accent)}
-.list-layout-button:hover{border-color:var(--nr-accent)}
+/* PROTOTYPE SHELL ONLY: never ship these .nav overrides into the CMS.
+   Production already owns its navigation. Commerce controls below may migrate.
+   Production reference: 0 -.4rem item margins, white active + underline,
+   hover bottom:-2px. Transforms avoid moving surrounding layout. */
+.nav .wrap{gap:7px 0}
+.nav a,.nav .unavailable{position:relative;margin:0 -.4rem;background:var(--nr-navigation-item-background);border:2px solid var(--nr-navigation-item-border);border-radius:.5rem;color:var(--nr-navigation-item-text);padding:12px 17px}
+.nav .unavailable{color:var(--nr-text-unavailable);border-color:var(--nr-unavailable-border)}
+.nav a[aria-current="page"]{background:var(--nr-navigation-selected-background);color:var(--nr-navigation-selected-text);border-color:var(--nr-navigation-item-border);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.nav a:focus-visible,.nav .unavailable:focus-visible{z-index:2}
+.list-layout-button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;border:2px solid var(--nr-navigation-item-border);border-radius:.5rem;background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text)}
+.list-layout-button[aria-pressed="true"]{background:var(--nr-navigation-selected-background);color:var(--nr-navigation-selected-text)}
+/* Icon equivalent of the production menu's selected text underline. */
+.list-layout-button[aria-pressed="true"]::after{content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;background:currentColor}
+@media(hover:hover){.nav a:hover,.list-layout-button:hover{transform:translateY(2px);z-index:1}}
+@media(max-width:768px){.nav a,.nav .unavailable{padding:10px 14px}}
