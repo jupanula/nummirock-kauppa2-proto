@@ -154,13 +154,29 @@ function listItem(p){
  const choice=p.options&&choiceFor(p);
  return `<article class="list-item" data-product-id="${esc(p.id)}" ${p.groupSlug?`id="tuote-${esc(p.groupSlug)}"`:''}>${p.image?`<button class="image-button list-item__image" data-image="${esc(p.image)}" aria-label="Suurenna kuva: ${esc(p.name)}"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></button>`:''}<div class="list-item__body"><header class="list-item__header"><h3>${esc(p.name)}</h3><span class="price">${choice?money(choice.option.price):price(p)}</span></header>${p.description?`<p class="description list-item__description">${esc(p.description)}</p>`:''}${p.models?`<div class="sizes">${p.models.map(m=>`<p>${esc(m.name)}${!m.available?' · Ei nyt myynnissä':''}</p>`).join('')}<p class="fine">Kokokohtainen saatavuus ei vielä erotu Liveton tiedoista.</p></div>`:''}${valcoDetailsLink(p)}<div class="list-item__action">${selection(p)}</div></div>${debug(p)}</article>`;
 }
-// PROTOTYPE ONLY: remove these layout preview controls before CMS production use.
+// View controls are currently for prototype evaluation. If retained in production,
+// migrate these controls AND the per-page/per-list preference helpers together.
 // Setting this false leaves each list's HTML-defined layout in place.
 const prototypeLayoutControlsEnabled=true;
+// Stable page + list IDs keep independent preferences through reload/navigation.
+// Only UI layout is stored; no product selections, customer or basket data.
+function listLayoutStorageKey(list){
+ return 'nr-list-layout:v1:'+encodeURIComponent(document.body.dataset.page||location.pathname)+':'+encodeURIComponent(list.id);
+}
+function restoreListLayout(list){
+ try{
+  const saved=localStorage.getItem(listLayoutStorageKey(list));
+  if(saved==='rows'||saved==='columns')list.dataset.listLayout=saved;
+ }catch{} // Blocked/full browser storage must never break the controls or checkout.
+}
+function rememberListLayout(list){
+ try{localStorage.setItem(listLayoutStorageKey(list),list.dataset.listLayout);}catch{}
+}
 function setupListLayoutControls(){
  if(!prototypeLayoutControlsEnabled)return;
  document.querySelectorAll('.product-list[data-list-layout]').forEach(list=>{
   if(!list.id||document.querySelector(`[data-layout-controls="${list.id}"]`))return;
+  restoreListLayout(list);
   const controls=document.createElement('div');
   controls.className='list-layout-controls';controls.dataset.layoutControls=list.id;
   controls.setAttribute('role','group');
@@ -240,6 +256,7 @@ document.addEventListener('click',event=>{const target=event.target;
   const list=document.getElementById(layoutButton.dataset.layoutTarget);
   if(list&&['rows','columns'].includes(layoutButton.dataset.layoutChoice)){
    list.dataset.listLayout=layoutButton.dataset.layoutChoice;
+   rememberListLayout(list);
    layoutButton.closest('[data-layout-controls]').querySelectorAll('[data-layout-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button===layoutButton)));
   }
   return;
