@@ -101,7 +101,7 @@ body[data-page="index"] .proto-nav-home{display:none}
 }
 .list-layout-button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;border:2px solid var(--nr-navigation-item-border);border-radius:.5rem;background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text)}
 .list-layout-button[aria-pressed="true"]{background:var(--nr-navigation-selected-background);color:var(--nr-navigation-selected-text)}
-/* Icon equivalent of the production menu's selected text underline. */
-.list-layout-button[aria-pressed="true"]::after{content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;background:currentColor}
+/* Column icon keeps the selected underline; row icon contains only its three dots/lines. */
+.list-layout-button[data-layout-choice="columns"][aria-pressed="true"]::after{content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;background:currentColor}
 /* Production moves the item, never its z-index or stacking context. */
 @media(hover:hover){.nav .proto-nav-item:hover,.list-layout-button:hover{bottom:-2px}}
