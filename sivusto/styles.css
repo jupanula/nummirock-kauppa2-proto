@@ -33,7 +33,7 @@ main :is(button,select,a,[tabindex]){scroll-margin-block:20px}
 .list-item{min-width:0;display:flex;flex-direction:column;gap:16px}
 .list-item__body{min-width:0;display:flex;flex:1;flex-direction:column;gap:14px}
 .list-item__header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0}
-.list-item__header h3{min-width:0;overflow-wrap:anywhere;font:bold 22px/1.25 var(--body);margin:0}
+.list-item__header h3{min-width:0;overflow-wrap:anywhere;font:bold 22px/1.25 var(--head);margin:0}
 .list-item__header .price{flex-shrink:0;text-align:right;font:bold 26px/1.2 var(--body);margin:0}
 .list-item__description{margin:0;color:var(--nr-text-soft)}
 .list-item__action{margin-top:auto;min-width:0}
