@@ -15,7 +15,7 @@ let availabilityTimer=null,availabilityDue=false,lastCatalogueCart=null;
 const CATALOGUE_RETURN_AGE=60000;
 const cartFeedback=new Map(),addButtonStates=new Map();
 const liveCart=window.NummirockCart;
-const relevant=document.body.dataset.page==='liput'?[slugTicket]:[slugMerch];
+const relevant=document.body.dataset.page==='lisapalvelut'?[]:document.body.dataset.page==='liput'?[slugTicket]:[slugMerch];
 const safeImage=u=>{if(typeof u!=='string'||!u.trim())return '';try{const url=new URL(u,location.href);return ['https:','http:'].includes(url.protocol)?url.href:'';}catch{return '';}};
 function available(p){const now=Date.now();return p.is_visible!==false&&p.is_available!==false&&!p.sold_out&&(!p.available_from||Date.parse(p.available_from)<=now)&&(!p.available_to||Date.parse(p.available_to)>now);}
 function validRows(rows){return Array.isArray(rows)&&rows.every(p=>p&&Number.isFinite(Number(p.product_category_id))&&typeof p.name==='string'&&Array.isArray(p.variants)&&p.variants.every(v=>Number.isFinite(Number(v.price))));}

@@ -117,3 +117,22 @@ body[data-page="index"] .proto-nav-home{display:none}
 .production-style-button{position:relative;background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text);border:2px solid var(--nr-navigation-item-border);border-radius:.5rem}
 .production-style-button:hover{background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text)}
 @media(hover:hover){.production-style-button:hover{bottom:-2px}}
+
+/* Separate the alternative ticket seller from both Liveto and cross-selling. */
+.ticket-reseller{border:2px solid var(--nr-navigation-item-border);border-radius:.5rem;padding:32px;margin-top:64px;margin-bottom:64px}
+.ticket-reseller+.promo{margin-top:0}
+@media(max-width:767px){.ticket-reseller{padding:24px 20px;margin-top:48px;margin-bottom:48px}}
+
+/* Editorial cross-selling: visuals lead to Shop; service details stay internal. */
+.shared-promo,.extras-next{border-top:1px solid var(--nr-border);padding-top:32px;margin-top:48px}
+.shop-promo__images{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0}
+.shop-promo__images img{display:block;width:120px;height:120px;object-fit:contain;background:var(--nr-image-gradient-start);border-radius:8px}
+.extras-promo p{max-width:760px}
+.breadcrumbs{font-size:17px;color:var(--nr-text-muted);margin-bottom:28px}
+.breadcrumbs span{padding:0 10px}
+.service-availability{border-left:2px solid var(--nr-control-border);padding:16px 20px;margin-top:28px;color:var(--nr-text-soft)}
+.service-availability strong{display:block;color:var(--nr-text)}
+.extras-options article{scroll-margin-top:calc(var(--nr-nav-height,120px) + 18px)}
+.extras-sauna{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;margin-top:56px;padding-top:32px;border-top:1px solid var(--nr-border)}
+.extras-sauna img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;object-position:left center;border-radius:8px}
+@media(max-width:767px){.shop-promo__images{gap:12px}.shop-promo__images img{width:calc((100% - 36px)/4);height:auto;aspect-ratio:1}.extras-sauna{grid-template-columns:minmax(0,1fr);gap:24px}}
