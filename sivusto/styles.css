@@ -110,8 +110,10 @@ body[data-page="index"] .proto-nav-home{display:none}
 
 /* Ticket reseller section: editorial copy left, production-style action right. */
 .ticket-reseller{text-align:left}
-.ticket-reseller .payments{justify-content:flex-start;max-width:none;margin:30px 0}
-.ticket-reseller .production-style-button{display:table;margin-left:auto}
+.ticket-reseller__row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px}
+.ticket-reseller__row>p{margin:0}
+.ticket-reseller .production-style-button{justify-self:end}
+@media(max-width:767px){.ticket-reseller__row{grid-template-columns:minmax(0,1fr);gap:20px}}
 .production-style-button{position:relative;background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text);border:2px solid var(--nr-navigation-item-border);border-radius:.5rem}
 .production-style-button:hover{background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text)}
 @media(hover:hover){.production-style-button:hover{bottom:-2px}}
