@@ -107,3 +107,11 @@ body[data-page="index"] .proto-nav-home{display:none}
 /* Prototype header: equal desktop halves, matching production's two sixcol
    areas visually. New CMS commerce sections still use twelvecol only. */
 @media(min-width:769px){.brand>a,.brand>.dates{flex:1 1 0;min-width:0;width:0}.brand>.dates{object-fit:contain}}
+
+/* Ticket reseller section: editorial copy left, production-style action right. */
+.ticket-reseller{text-align:left}
+.ticket-reseller .payments{justify-content:flex-start;max-width:none;margin:30px 0}
+.ticket-reseller .production-style-button{display:table;margin-left:auto}
+.production-style-button{position:relative;background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text);border:2px solid var(--nr-navigation-item-border);border-radius:.5rem}
+.production-style-button:hover{background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text)}
+@media(hover:hover){.production-style-button:hover{bottom:-2px}}
