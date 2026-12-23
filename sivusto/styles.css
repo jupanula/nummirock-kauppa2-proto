@@ -68,18 +68,40 @@ main :is(button,select,a,[tabindex]){scroll-margin-block:20px}
 /* Temporary prototype controls: colours inherit the shared yearly theme. */
 .list-layout-controls{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 .list-layout-controls+.product-list{margin-top:16px}
-/* PROTOTYPE SHELL ONLY: never ship these .nav overrides into the CMS.
-   Production already owns its navigation. Commerce controls below may migrate.
-   Production reference: 0 -.4rem item margins, white active + underline,
-   hover bottom:-2px. Transforms avoid moving surrounding layout. */
-.nav .wrap{gap:7px 0}
-.nav a,.nav .unavailable{position:relative;margin:0 -.4rem;background:var(--nr-navigation-item-background);border:2px solid var(--nr-navigation-item-border);border-radius:.5rem;color:var(--nr-navigation-item-text);padding:12px 17px}
-.nav .unavailable{color:var(--nr-text-unavailable);border-color:var(--nr-unavailable-border)}
-.nav a[aria-current="page"]{background:var(--nr-navigation-selected-background);color:var(--nr-navigation-selected-text);border-color:var(--nr-navigation-item-border);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.nav a:focus-visible,.nav .unavailable:focus-visible{z-index:2}
+/* PROTOTYPE SHELL ONLY: do not migrate .nav/.proto-nav-* rules to CMS.
+   Exact production desktop metrics verified 23 Dec 2026: body 13.6px,
+   menu 1.22em, link 2.1em = 34.8432px; inherited line-height 17.68px.
+   Keep prototype destinations; reproduce production appearance only. */
+.nav{padding:0;background:var(--nr-navigation-background)}
+.nav .wrap{display:block;max-width:1020px;padding:0 20px}
+.nav .proto-nav-list{list-style:none;text-align:center;padding:.7rem 0 0;margin:0 auto;font:400 1.037rem/1.105rem var(--body);letter-spacing:.0085rem}
+.nav .proto-nav-item{display:inline-block;position:relative;vertical-align:baseline;margin:0 -.4rem .7rem;border:2px solid var(--nr-navigation-item-border);border-radius:.5rem;background:var(--nr-navigation-item-background)}
+.nav .proto-nav-item:last-child{margin-bottom:.4rem}
+.nav .proto-nav-item>a,.nav .proto-nav-item>.unavailable{display:block;position:static;margin:0;border:0;border-radius:0;padding:.5em 10px;font:400 2.1em/1.105rem var(--head);letter-spacing:inherit;text-transform:uppercase;text-decoration:none;background:transparent;color:var(--nr-navigation-item-text);transform:none}
+.nav .proto-nav-item>.unavailable{color:var(--nr-text-unavailable)}
+.nav .proto-nav-item.is-current{background:var(--nr-navigation-selected-background)}
+.nav .proto-nav-item.is-current>a{color:var(--nr-navigation-selected-text);text-decoration:underline;text-decoration-thickness:auto;text-underline-offset:auto;background:transparent}
+.nav .proto-nav-home{padding-left:2.4em;background-image:url('https://nummirock.fi/2017/images/Valikko_etusivu_tausta_1.png');background-repeat:no-repeat;background-position:left center}
+body[data-page="index"] .proto-nav-home{display:none}
+.proto-nav-toggle{display:none}
+@media(max-width:1143px){.nav .proto-nav-list{font-size:.85rem}}
+@media(max-width:767px){
+ .nav .wrap{padding:0}
+ .proto-nav-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;height:76.8px;padding:0 32px;border:0;border-radius:0;background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text)}
+ .proto-nav-toggle img{display:block;object-fit:contain;width:22.344px;height:22.344px}
+ .proto-nav-toggle .proto-nav-logo{width:155px;height:auto}
+ .proto-nav-toggle .proto-nav-chevron{display:none}
+ .proto-nav-toggle[aria-expanded="true"] .proto-nav-plus{display:none}
+ .proto-nav-toggle[aria-expanded="true"] .proto-nav-chevron{display:block}
+ .nav .proto-nav-list{display:none;padding:0 0 .4rem;font-size:.95rem;line-height:1.235rem;letter-spacing:.0095rem;max-height:calc(100dvh - 100px);overflow-y:auto}
+ .nav:has(.proto-nav-toggle[aria-expanded="true"]) .proto-nav-list{display:block}
+ .nav .proto-nav-item,.nav .proto-nav-item:last-child{display:block;border:0;border-radius:0;margin:0;padding:0;background-image:none}
+ .nav .proto-nav-item>a,.nav .proto-nav-item>.unavailable{font-size:2.1em;line-height:.1em;padding:.5em 10px;margin:.3rem .6rem;background:var(--nr-navigation-mobile-item-background);min-height:44px}
+ .nav .proto-nav-item.is-current>a{background:var(--nr-navigation-selected-background)}
+}
 .list-layout-button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;border:2px solid var(--nr-navigation-item-border);border-radius:.5rem;background:var(--nr-navigation-item-background);color:var(--nr-navigation-item-text)}
 .list-layout-button[aria-pressed="true"]{background:var(--nr-navigation-selected-background);color:var(--nr-navigation-selected-text)}
 /* Icon equivalent of the production menu's selected text underline. */
 .list-layout-button[aria-pressed="true"]::after{content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;background:currentColor}
-@media(hover:hover){.nav a:hover,.list-layout-button:hover{transform:translateY(2px);z-index:1}}
-@media(max-width:768px){.nav a,.nav .unavailable{padding:10px 14px}}
+/* Production moves the item, never its z-index or stacking context. */
+@media(hover:hover){.nav .proto-nav-item:hover,.list-layout-button:hover{bottom:-2px}}

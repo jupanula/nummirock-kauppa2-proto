@@ -15,6 +15,7 @@
   --nr-navigation-background: #000e;
   /* Production navigation / new commerce view controls share these states. */
   --nr-navigation-item-background: var(--nr-background);
+  --nr-navigation-mobile-item-background: #1c1c1c;
   --nr-navigation-item-text: var(--nr-text);
   --nr-navigation-item-border: var(--nr-text);
   --nr-navigation-selected-background: var(--nr-text);

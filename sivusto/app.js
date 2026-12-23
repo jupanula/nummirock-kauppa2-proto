@@ -232,6 +232,9 @@ function route(kind){if(kind==='tickets'){launchShop('event');return;}if(kind===
 function loadShop(){window.NummirockDirectCheckout?.prepare(window.NummirockLivetoConfig);if(typeof window.LIVETO_JS_API==='function')return Promise.resolve();if(shopPromise)return shopPromise;shopPromise=new Promise((resolve,reject)=>{let script,timeout;const cleanup=()=>clearTimeout(timeout);document.addEventListener('liveto:ready',()=>{shopReady=true;},{once:true});script=document.createElement('script');script.dataset.livetoLoader='true';script.src='https://api.liveto.io/api/v1/drop/'+(window.NummirockLivetoConfig?.dropId||'b5eb84b4-a09c-4192-a9ae-0d8dbf535ae0')+'.js';script.async=true;script.onload=()=>{cleanup();if(typeof window.LIVETO_JS_API==='function')resolve();else{shopPromise=null;reject(Error('Liveton avauskomento puuttuu'));}};script.onerror=()=>{cleanup();script.remove();shopPromise=null;reject(Error('Liveton lataus epäonnistui'));};timeout=setTimeout(()=>{shopPromise=null;reject(Error('Liveton lataus aikakatkaistiin'));},12000);document.body.append(script);});return shopPromise;}
 async function launchShop(kind){rememberNativeFocus();lastShop=kind;const status=$('#shop-status');status.hidden=false;status.textContent='Avataan oikeaa Liveto-kauppaa…';try{await ensureCartReady();if(typeof window.LIVETO_JS_API!=='function')throw Error('Avauskomento puuttuu');if(kind==='merch')window.LIVETO_JS_API('open/event',{event:slugMerch,view:'merchandise'});else if(kind==='event')window.LIVETO_JS_API('open/event',{event:slugTicket,view:'tickets'});else if(kind==='default')window.LIVETO_JS_API('open');else window.LIVETO_JS_API('open/tickets');renderCartPanel();status.hidden=true;}catch(error){status.hidden=true;showDialog('liveto-error');}}
 document.addEventListener('click',event=>{const target=event.target;
+ const navToggle=target.closest('.proto-nav-toggle');
+ if(navToggle){const expanded=navToggle.getAttribute('aria-expanded')!=='true';navToggle.setAttribute('aria-expanded',String(expanded));navToggle.setAttribute('aria-label',expanded?'Sulje päävalikko':'Avaa päävalikko');return;}
+
  const layoutButton=target.closest('[data-layout-choice]');
  if(layoutButton){
   const list=document.getElementById(layoutButton.dataset.layoutTarget);
@@ -390,3 +393,12 @@ function initLayoutClearance(){
 }
 initLayoutClearance();
 init();
+
+// Accessible equivalent of production's mobile menu toggle, prototype shell only.
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ const toggle=document.querySelector('.proto-nav-toggle[aria-expanded="true"]');
+ if(toggle&&toggle.closest('.nav').contains(document.activeElement)){
+  toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Avaa päävalikko');toggle.focus();
+ }
+});
